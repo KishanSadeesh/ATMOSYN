@@ -25,7 +25,6 @@ async def generate_routine(submission: QuestionnaireSubmission):
     synthesizes a personalized routine via the AI Agent, and persists it.
     """
     try:
-        # Retrieve live environmental data concurrently
         lat = submission.location.latitude
         lon = submission.location.longitude
         station_id = submission.location.station_id
@@ -40,8 +39,8 @@ async def generate_routine(submission: QuestionnaireSubmission):
             weather_data=weather_data
         )
 
-        # Persist routine
-        routine_store.save_routine(routine)
+        # Persist routine in Firestore & datastore
+        await routine_store.save_routine(routine)
         return routine
 
     except Exception as e:

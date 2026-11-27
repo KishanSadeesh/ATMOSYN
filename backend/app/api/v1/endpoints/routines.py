@@ -6,24 +6,24 @@ from app.services.routine_store import routine_store
 router = APIRouter()
 
 @router.get("", response_model=List[RoutineResponse])
-def list_saved_routines():
+async def list_saved_routines():
     """
-    List all previously generated daily routines.
+    List all previously generated daily routines from Firestore / Datastore.
     """
-    return routine_store.list_routines()
+    return await routine_store.list_routines()
 
 @router.get("/{routine_id}", response_model=RoutineResponse)
-def get_routine(routine_id: str = Path(..., description="The routine ID")):
+async def get_routine(routine_id: str = Path(..., description="The routine ID")):
     """
     Get a specific routine by ID.
     """
-    routine = routine_store.get_routine(routine_id)
+    routine = await routine_store.get_routine(routine_id)
     if not routine:
         raise HTTPException(status_code=404, detail="Routine not found")
     return routine
 
 @router.put("/{routine_id}/tasks/{task_id}", response_model=RoutineResponse)
-def update_task_status(
+async def update_task_status(
     routine_id: str,
     task_id: str,
     update: TaskStatusUpdate
@@ -31,7 +31,7 @@ def update_task_status(
     """
     Toggle or update completion status for a specific routine task.
     """
-    routine = routine_store.update_task_status(
+    routine = await routine_store.update_task_status(
         routine_id=routine_id,
         task_id=task_id,
         is_completed=update.is_completed

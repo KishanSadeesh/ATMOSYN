@@ -1,0 +1,173 @@
+{
+  "users": {
+    "usr_default_01": {
+      "user_id": "usr_default_01",
+      "name": "Kishan S",
+      "email": "user@urbanairguardian.local",
+      "preferred_location": "Bandra, Mumbai",
+      "created_at": "2026-11-27T06:51:37.844918+00:00"
+    }
+  },
+  "households": {
+    "usr_default_01": {
+      "members": [
+        "Myself",
+        "Child (4 yrs)",
+        "Senior (70 yrs)"
+      ],
+      "special_considerations": [
+        "Asthma",
+        "High sensitivity to dust"
+      ],
+      "available_indoor_equipment": [
+        "HEPA purifier",
+        "Kitchen chimney"
+      ],
+      "preferences": "Avoid early morning walks"
+    }
+  },
+  "daily_routines": {
+    "rt_86985396": {
+      "routine_id": "rt_86985396",
+      "routine_title": "Personalized Daily Routine \u2014 Bandra, Mumbai",
+      "location": "Bandra, Mumbai",
+      "generated_at": "2026-11-27T06:51:38.727368+00:00",
+      "aqi_context": {
+        "value": 135,
+        "category": "Moderate",
+        "standard": "Indian National AQI",
+        "source": "CPCB / National Air Quality Monitoring Programme",
+        "station_name": "Bandra, Mumbai",
+        "timestamp": "2026-11-27T06:51:37Z"
+      },
+      "weather_context": {
+        "temperature_c": 31.9,
+        "humidity_percent": 40,
+        "wind_speed_kmh": 7.3,
+        "description": "Clear sky"
+      },
+      "daily_summary": "Routine tailored for Bandra, Mumbai based on current AQI of 135 (Moderate) and clear sky weather (31.9\u00b0C). 1 personalized activity recommendations generated.",
+      "tasks": [
+        {
+          "task_id": "task_001",
+          "title": "Adjusted Evening Jogging",
+          "description": "Complete evening jogging during early morning or late afternoon when wind dispersion improves.",
+          "category": "Outdoor",
+          "scheduled_time": "Evening (3-6 PM)",
+          "estimated_duration_minutes": 30,
+          "priority": "Medium",
+          "location_type": "Outdoor",
+          "action_type": "Modified",
+          "reason": "AQI is Moderate (135). Sensitive groups should limit prolonged heavy outdoor exertion.",
+          "precautions": [
+            "Keep outdoor exposure under 45 minutes.",
+            "Wear a light mask if sensitive to dust."
+          ],
+          "is_completed": true
+        }
+      ],
+      "alternative_suggestions": [
+        "Consider shifting non-essential outdoor errands to hours with better atmospheric dispersion.",
+        "Use indoor exercise routines (yoga, indoor cycling) on days with AQI > 200."
+      ],
+      "important_notes": []
+    },
+    "rt_445c74aa": {
+      "routine_id": "rt_445c74aa",
+      "routine_title": "Personalized Daily Routine \u2014 Anand Vihar, Delhi",
+      "location": "Anand Vihar, Delhi",
+      "generated_at": "2026-11-27T06:51:45.022963+00:00",
+      "aqi_context": {
+        "value": 238,
+        "category": "Poor",
+        "standard": "Indian National AQI",
+        "source": "CPCB / National Air Quality Monitoring Programme",
+        "station_name": "Anand Vihar, Delhi",
+        "timestamp": "2026-11-27T06:51:44Z"
+      },
+      "weather_context": {
+        "temperature_c": 22.8,
+        "humidity_percent": 44,
+        "wind_speed_kmh": 0.4,
+        "description": "Clear sky"
+      },
+      "daily_summary": "Routine tailored for Anand Vihar, Delhi based on current AQI of 238 (Poor) and clear sky weather (22.8\u00b0C). 3 personalized activity recommendations generated.",
+      "tasks": [
+        {
+          "task_id": "task_001",
+          "title": "Indoor Alternative for Morning Walking",
+          "description": "Substitute outdoor morning walking with indoor cardio/stretching to protect your respiratory tract during elevated pollution.",
+          "category": "Outdoor",
+          "scheduled_time": "Early Morning (5-8 AM)",
+          "estimated_duration_minutes": 45,
+          "priority": "High",
+          "location_type": "Indoor",
+          "action_type": "Alternative",
+          "reason": "Current Indian National AQI is 238 (Poor) at Anand Vihar, Delhi. Vigorous outdoor exertion causes deep PM2.5 lung penetration.",
+          "precautions": [
+            "Exercise indoors in an enclosed room.",
+            "Turn on HEPA air purifier if available.",
+            "Hydrate well."
+          ],
+          "is_completed": true
+        },
+        {
+          "task_id": "task_002",
+          "title": "Protected Commute: Commute to Office",
+          "description": "Travel for commute to office with active cabin protection and filtration.",
+          "category": "Travel",
+          "scheduled_time": "Morning (8-11 AM)",
+          "estimated_duration_minutes": 60,
+          "priority": "High",
+          "location_type": "Transit",
+          "action_type": "Precaution",
+          "reason": "Traffic corridors concentrate particulate matter and vehicle exhaust (NO2/PM2.5).",
+          "precautions": [
+            "Keep vehicle windows fully rolled up.",
+            "Set vehicle ventilation system to internal recirculation mode.",
+            "Wear an N95 mask if commuting via open transit, two-wheeler, or walking."
+          ],
+          "is_completed": false
+        },
+        {
+          "task_id": "task_003",
+          "title": "Working from Home with IAQ Optimization",
+          "description": "Conduct working from home in a clean, ventilated indoor environment.",
+          "category": "Indoor",
+          "scheduled_time": "Afternoon (11 AM-3 PM)",
+          "estimated_duration_minutes": 180,
+          "priority": "Medium",
+          "location_type": "Indoor",
+          "action_type": "As Planned",
+          "reason": "Indoor air quality can accumulate dust and pollutants without proper management.",
+          "precautions": [
+            "Run HEPA air purifier on medium/auto in primary living area.",
+            "Keep external windows closed while outdoor pollution remains high."
+          ],
+          "is_completed": false
+        }
+      ],
+      "alternative_suggestions": [
+        "Consider shifting non-essential outdoor errands to hours with better atmospheric dispersion.",
+        "Use indoor exercise routines (yoga, indoor cycling) on days with AQI > 200."
+      ],
+      "important_notes": [
+        "Household contains sensitive individuals (infants, seniors, or respiratory conditions). Extra caution has been applied to all outdoor activities."
+      ]
+    }
+  },
+  "routine_task_status": {
+    "rt_86985396_task_001": {
+      "routine_id": "rt_86985396",
+      "task_id": "task_001",
+      "is_completed": true,
+      "updated_at": "2026-11-27T06:51:38.742849+00:00"
+    },
+    "rt_445c74aa_task_001": {
+      "routine_id": "rt_445c74aa",
+      "task_id": "task_001",
+      "is_completed": true,
+      "updated_at": "2026-11-27T06:51:45.050370+00:00"
+    }
+  }
+}
