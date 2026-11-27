@@ -1,1 +1,7 @@
-"""Urban Air Guardian Backend Application Package."""
+import sys
+import os
+
+# Ensure backend root is always in sys.path regardless of execution working directory
+backend_dir = os.path.dirname(os.path.abspath(__file__))
+if backend_dir not in sys.path:
+    sys.path.insert(0, backend_dir)
