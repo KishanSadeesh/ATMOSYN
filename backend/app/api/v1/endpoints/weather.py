@@ -1,19 +1,27 @@
-from fastapi import APIRouter, Query, HTTPException
+from fastapi import APIRouter, Query
 from app.services.weather_service import weather_service
-from app.schemas.weather import WeatherResponse
+from app.schemas.weather import CurrentWeatherResponse, HourlyWeatherResponse
 
 router = APIRouter()
 
-@router.get("/current", response_model=WeatherResponse)
-async def get_weather(
-    lat: float = Query(28.6139, description="Latitude"),
-    lon: float = Query(77.2090, description="Longitude"),
-    location_name: str = Query("Selected Location", description="Location name")
+@router.get("/current", response_model=CurrentWeatherResponse)
+async def get_current_weather(
+    lat: float = Query(11.0168, description="Latitude (default: Coimbatore)"),
+    lon: float = Query(76.9558, description="Longitude (default: Coimbatore)"),
+    location_name: str = Query("Coimbatore", description="Location name")
 ):
     """
-    Fetch real-time weather and 24h hourly forecast from Open-Meteo.
+    Fetch real-time weather metrics (temperature, humidity, wind, precipitation) from Open-Meteo.
     """
-    try:
-        return await weather_service.get_weather(lat=lat, lon=lon, location_name=location_name)
-    except Exception as e:
-        raise HTTPException(status_code=502, detail=f"Failed to fetch weather data: {str(e)}")
+    return await weather_service.get_current_weather(lat=lat, lon=lon, location_name=location_name)
+
+@router.get("/hourly", response_model=HourlyWeatherResponse)
+async def get_hourly_weather(
+    lat: float = Query(11.0168, description="Latitude"),
+    lon: float = Query(76.9558, description="Longitude"),
+    location_name: str = Query("Coimbatore", description="Location name")
+):
+    """
+    Fetch 24-hour hourly weather forecast from Open-Meteo tagged 'forecast'.
+    """
+    return await weather_service.get_hourly_weather(lat=lat, lon=lon, location_name=location_name)

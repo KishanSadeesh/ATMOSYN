@@ -154,6 +154,52 @@
       "important_notes": [
         "Household contains sensitive individuals (infants, seniors, or respiratory conditions). Extra caution has been applied to all outdoor activities."
       ]
+    },
+    "rt_e75c1b54": {
+      "routine_id": "rt_e75c1b54",
+      "routine_title": "Personalized Daily Routine \u2014 Anand Vihar, Delhi",
+      "location": "Anand Vihar, Delhi",
+      "generated_at": "2026-11-27T07:02:40.034829+00:00",
+      "aqi_context": {
+        "value": 238,
+        "category": "Poor",
+        "standard": "Indian National AQI",
+        "source": "CPCB / National Air Quality Monitoring Programme",
+        "station_name": "Anand Vihar, Delhi",
+        "timestamp": "2026-11-27T07:02:39Z"
+      },
+      "weather_context": {
+        "temperature_c": 23.1,
+        "humidity_percent": 43,
+        "wind_speed_kmh": 0.4,
+        "description": "Clear sky"
+      },
+      "daily_summary": "Routine tailored for Anand Vihar, Delhi based on current AQI of 238 (Poor) and clear sky weather (23.1\u00b0C). 1 personalized activity recommendations generated.",
+      "tasks": [
+        {
+          "task_id": "task_001",
+          "title": "Indoor Alternative for Morning Walking",
+          "description": "Substitute outdoor morning walking with indoor cardio/stretching to protect your respiratory tract during elevated pollution.",
+          "category": "Outdoor",
+          "scheduled_time": "Morning (8-11 AM)",
+          "estimated_duration_minutes": 30,
+          "priority": "High",
+          "location_type": "Indoor",
+          "action_type": "Alternative",
+          "reason": "Current Indian National AQI is 238 (Poor) at Anand Vihar, Delhi. Vigorous outdoor exertion causes deep PM2.5 lung penetration.",
+          "precautions": [
+            "Exercise indoors in an enclosed room.",
+            "Keep windows sealed during exercise.",
+            "Hydrate well."
+          ],
+          "is_completed": false
+        }
+      ],
+      "alternative_suggestions": [
+        "Consider shifting non-essential outdoor errands to hours with better atmospheric dispersion.",
+        "Use indoor exercise routines (yoga, indoor cycling) on days with AQI > 200."
+      ],
+      "important_notes": []
     }
   },
   "routine_task_status": {

@@ -43,6 +43,7 @@ def read_root():
         "v1_prefix": "/api/v1"
     }
 
+@app.get("/health")
 @app.get("/api/health")
 def health_check():
     return {

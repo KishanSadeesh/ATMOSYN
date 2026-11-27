@@ -1,12 +1,15 @@
 export interface WeatherCurrent {
   temperature_c: number;
+  feels_like_c?: number | null;
   humidity_percent: number;
   wind_speed_kmh: number;
   wind_direction_deg: number;
   precipitation_mm: number;
   weather_code: number;
-  description: string;
+  condition: string;
   timestamp: string;
+  kind: 'measured' | 'forecast';
+  source: string;
 }
 
 export interface HourlyWeatherItem {
@@ -14,15 +17,28 @@ export interface HourlyWeatherItem {
   temperature_c: number;
   humidity_percent: number;
   wind_speed_kmh: number;
+  wind_direction_deg: number;
   precipitation_probability: number;
   weather_code: number;
-  description: string;
+  condition: string;
+  kind: 'forecast';
+  source: string;
 }
 
-export interface WeatherResponse {
-  current: WeatherCurrent;
-  hourly: HourlyWeatherItem[];
+export interface CurrentWeatherResponse {
   location_name: string;
   latitude: number;
   longitude: number;
+  current: WeatherCurrent;
 }
+
+export interface HourlyWeatherResponse {
+  location_name: string;
+  latitude: number;
+  longitude: number;
+  source: string;
+  hours: HourlyWeatherItem[];
+}
+
+// Backward compatibility alias
+export type WeatherResponse = CurrentWeatherResponse;

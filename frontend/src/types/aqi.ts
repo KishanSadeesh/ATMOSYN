@@ -1,33 +1,42 @@
-export interface AQIStation {
-  station_id: string;
-  station_name: string;
-  city: string;
-  state: string;
-  latitude: float;
-  longitude: float;
+export interface CurrentAQIResponse {
   aqi: number;
   category: string;
+  band: 'Low' | 'Moderate' | 'High';
   standard: string;
-  dominant_pollutant: string;
+  station: string;
+  city?: string | null;
+  latitude: number;
+  longitude: number;
   timestamp: string;
+  kind: 'measured' | 'forecast';
+  source: string;
+  units: string;
+  dominant_pollutant?: string | null;
+  pollutants: Record<string, number | null>;
+}
+
+export interface HourlyAQIItem {
+  time: string;
+  aqi: number;
+  standard: string;
+  category: string;
+  band: 'Low' | 'Moderate' | 'High';
+  pm25?: number | null;
+  pm10?: number | null;
+  units: string;
+  kind: 'forecast';
   source: string;
 }
 
-export type float = number;
-
-export interface HourlyAQIItem {
-  hour: string;
-  aqi: number;
-  category: string;
-  pm25?: number;
-  pm10?: number;
-}
-
-export interface AQIResponse {
-  station: AQIStation;
-  pollutants: Record<string, number | null>;
-  hourly_forecast: HourlyAQIItem[];
+export interface HourlyAQIResponse {
+  location_name: string;
+  latitude: number;
+  longitude: number;
   standard: string;
-  is_forecast: boolean;
-  data_freshness_seconds: number;
+  kind: 'forecast';
+  source: string;
+  hours: HourlyAQIItem[];
 }
+
+// Backward compatibility alias
+export type AQIResponse = CurrentAQIResponse;
