@@ -1,144 +1,154 @@
-import { useState, useEffect } from 'react';
-import { Activity, ShieldCheck, Wind, Sparkles, CheckCircle2 } from 'lucide-react';
+import { useState } from 'react';
+import { Wind, LayoutDashboard, CalendarCheck, Shield, Home, MessageSquare, Sparkles } from 'lucide-react';
+import { DashboardView } from './components/DashboardView';
+import { QuestionnaireView } from './components/QuestionnaireView';
+import { RoutineView } from './components/RoutineView';
+import { FamilyShieldView } from './components/FamilyShieldView';
+import { IndoorAdvisorView } from './components/IndoorAdvisorView';
+import { ChatView } from './components/ChatView';
+import type { RoutineResponse } from './types/routine';
 
-interface BackendHealth {
-  status: string;
-  project: string;
-  environment: string;
-  timestamp: string;
-}
+type Tab = 'dashboard' | 'questionnaire' | 'routine' | 'family' | 'indoor' | 'chat';
 
 export function App() {
-  const [health, setHealth] = useState<BackendHealth | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<Tab>('dashboard');
+  const [currentRoutine, setCurrentRoutine] = useState<RoutineResponse | null>(null);
 
-  useEffect(() => {
-    fetch('/api/health')
-      .then(res => {
-        if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
-        return res.json();
-      })
-      .then(data => {
-        setHealth(data);
-        setLoading(false);
-      })
-      .catch(err => {
-        setError(err.message);
-        setLoading(false);
-      });
-  }, []);
+  const handleRoutineGenerated = (routine: RoutineResponse) => {
+    setCurrentRoutine(routine);
+    setActiveTab('routine');
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans">
-      {/* Header */}
-      <header className="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
+      {/* Top Header */}
+      <header className="bg-white border-b border-slate-200 sticky top-0 z-30 px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
         <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 rounded-lg bg-emerald-600 flex items-center justify-center text-white shadow-sm">
-            <Wind className="w-6 h-6" />
+          <div className="w-9 h-9 rounded-lg bg-emerald-600 flex items-center justify-center text-white shadow-xs">
+            <Wind className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-xl font-bold tracking-tight text-slate-900">Urban Air Guardian</h1>
-            <p className="text-xs text-slate-500 font-medium">Phase 2 Foundation Verification</p>
+            <h1 className="text-lg font-bold tracking-tight text-slate-900 leading-tight">Urban Air Guardian</h1>
+            <p className="text-[11px] text-slate-500 font-medium">GenAI Urban Air Quality & Daily Routine Engine</p>
           </div>
         </div>
+
+        {/* Global Action / Routine Trigger */}
         <div className="flex items-center space-x-2">
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
-            Phase 2: Ready
-          </span>
+          <button
+            onClick={() => setActiveTab('questionnaire')}
+            className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold flex items-center space-x-1.5 shadow-xs transition"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Create Daily Routine</span>
+          </button>
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="flex-1 max-w-4xl w-full mx-auto p-6 space-y-6">
-        {/* Banner */}
-        <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
-          <div className="flex items-start space-x-4">
-            <div className="p-3 bg-emerald-50 rounded-lg text-emerald-600">
-              <ShieldCheck className="w-8 h-8" />
-            </div>
-            <div className="flex-1">
-              <h2 className="text-lg font-semibold text-slate-900">Project Foundation Initialized</h2>
-              <p className="text-sm text-slate-600 mt-1">
-                React 18/TypeScript with Tailwind CSS, Vite Proxy, and FastAPI backend foundation are established.
-              </p>
-            </div>
-          </div>
+      {/* Navigation Bar */}
+      <nav className="bg-white border-b border-slate-200 px-6 overflow-x-auto">
+        <div className="flex space-x-1 sm:space-x-2 py-2">
+          <button
+            onClick={() => setActiveTab('dashboard')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition ${
+              activeTab === 'dashboard' ? 'bg-emerald-50 text-emerald-700 font-bold' : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <LayoutDashboard className="w-4 h-4" />
+            <span>Dashboard</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('questionnaire')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition ${
+              activeTab === 'questionnaire' ? 'bg-emerald-50 text-emerald-700 font-bold' : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Sparkles className="w-4 h-4" />
+            <span>Questionnaire</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('routine')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition ${
+              activeTab === 'routine' ? 'bg-emerald-50 text-emerald-700 font-bold' : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <CalendarCheck className="w-4 h-4" />
+            <span>My Daily Routine</span>
+            {currentRoutine && (
+              <span className="w-2 h-2 rounded-full bg-emerald-600 inline-block ml-0.5" />
+            )}
+          </button>
+
+          <button
+            onClick={() => setActiveTab('family')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition ${
+              activeTab === 'family' ? 'bg-emerald-50 text-emerald-700 font-bold' : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Shield className="w-4 h-4" />
+            <span>Family Air Shield</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('indoor')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition ${
+              activeTab === 'indoor' ? 'bg-emerald-50 text-emerald-700 font-bold' : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Home className="w-4 h-4" />
+            <span>Indoor Advisor</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('chat')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1.5 transition ${
+              activeTab === 'chat' ? 'bg-emerald-50 text-emerald-700 font-bold' : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <MessageSquare className="w-4 h-4" />
+            <span>AI Assistant</span>
+          </button>
         </div>
+      </nav>
 
-        {/* System Health Check Status */}
-        <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
-          <h3 className="text-md font-semibold text-slate-800 flex items-center space-x-2 mb-4">
-            <Activity className="w-5 h-5 text-indigo-600" />
-            <span>FastAPI Backend Health Probe</span>
-          </h3>
+      {/* Main Container */}
+      <main className="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-6">
+        {activeTab === 'dashboard' && <DashboardView />}
 
-          {loading && (
-            <div className="flex items-center space-x-2 text-sm text-slate-500 py-2">
-              <div className="animate-spin rounded-full h-4 w-4 border-2 border-slate-400 border-t-transparent" />
-              <span>Connecting to backend proxy (/api/health)...</span>
-            </div>
-          )}
+        {activeTab === 'questionnaire' && (
+          <QuestionnaireView onRoutineGenerated={handleRoutineGenerated} />
+        )}
 
-          {health && (
-            <div className="p-4 rounded-lg bg-emerald-50 border border-emerald-200 text-sm space-y-2">
-              <div className="flex items-center space-x-2 text-emerald-800 font-semibold">
-                <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-                <span>Backend Connected Successfully!</span>
+        {activeTab === 'routine' && (
+          currentRoutine ? (
+            <RoutineView
+              routine={currentRoutine}
+              onRegenerateRequested={() => setActiveTab('questionnaire')}
+            />
+          ) : (
+            <div className="text-center py-16 bg-white border border-slate-200 rounded-xl p-8 max-w-md mx-auto space-y-4">
+              <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
+                <CalendarCheck className="w-6 h-6" />
               </div>
-              <div className="grid grid-cols-2 gap-2 text-xs text-slate-700 pt-2 font-mono">
-                <div><strong>Status:</strong> {health.status}</div>
-                <div><strong>Project:</strong> {health.project}</div>
-                <div><strong>Environment:</strong> {health.environment}</div>
-                <div><strong>Timestamp:</strong> {health.timestamp}</div>
-              </div>
-            </div>
-          )}
-
-          {error && !loading && (
-            <div className="p-4 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-800">
-              <p className="font-semibold">Backend server not yet running on port 8000.</p>
-              <p className="text-xs text-amber-700 mt-1 font-mono">Notice: {error}</p>
-              <p className="text-xs text-slate-600 mt-2">
-                Start the backend using: <code>uvicorn app.main:app --reload --port 8000</code> in the backend directory.
+              <h3 className="text-base font-bold text-slate-800">No Routine Generated Yet</h3>
+              <p className="text-xs text-slate-500">
+                Complete the personalized activity questionnaire to have our AI generate an exposure-minimizing routine.
               </p>
+              <button
+                onClick={() => setActiveTab('questionnaire')}
+                className="px-4 py-2 bg-emerald-600 text-white rounded-lg text-xs font-bold hover:bg-emerald-700"
+              >
+                Start Questionnaire
+              </button>
             </div>
-          )}
-        </div>
+          )
+        )}
 
-        {/* Phase 2 Checklist */}
-        <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
-          <h3 className="text-md font-semibold text-slate-800 mb-3 flex items-center space-x-2">
-            <Sparkles className="w-5 h-5 text-emerald-600" />
-            <span>Phase 2 Checklist Completed</span>
-          </h3>
-          <ul className="space-y-2 text-sm text-slate-700">
-            <li className="flex items-center space-x-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-              <span>React + TypeScript + Vite initialized</span>
-            </li>
-            <li className="flex items-center space-x-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-              <span>Tailwind CSS, PostCSS & Autoprefixer configured</span>
-            </li>
-            <li className="flex items-center space-x-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-              <span>UI and visualization dependencies installed (Lucide, Recharts, Leaflet, Axios)</span>
-            </li>
-            <li className="flex items-center space-x-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-              <span>FastAPI backend application structure, CORS, and health endpoints configured</span>
-            </li>
-            <li className="flex items-center space-x-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-              <span>Vite reverse proxy configured for <code>/api</code> to FastAPI</span>
-            </li>
-            <li className="flex items-center space-x-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-              <span>Environment variables templates and Git ignore configured</span>
-            </li>
-          </ul>
-        </div>
+        {activeTab === 'family' && <FamilyShieldView />}
+        {activeTab === 'indoor' && <IndoorAdvisorView />}
+        {activeTab === 'chat' && <ChatView />}
       </main>
     </div>
   );
