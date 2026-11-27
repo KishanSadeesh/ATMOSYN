@@ -2,6 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from datetime import datetime, timezone
 from app.core.config import settings
+from app.api.v1.router import api_v1_router
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
@@ -21,12 +22,17 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Include v1 Router (under /api/v1 and /api for convenience)
+app.include_router(api_v1_router, prefix="/api/v1")
+app.include_router(api_v1_router, prefix="/api")
+
 @app.get("/")
 def read_root():
     return {
         "name": settings.PROJECT_NAME,
         "status": "online",
-        "docs": "/api/docs"
+        "docs": "/api/docs",
+        "v1_prefix": "/api/v1"
     }
 
 @app.get("/api/health")
