@@ -25,8 +25,15 @@ class FirestoreService:
         self._init_firebase()
 
         # Local JSON persistence for development / offline fallback
-        self.data_dir = Path("backend/data")
-        self.data_dir.mkdir(parents=True, exist_ok=True)
+        if os.environ.get("VERCEL"):
+            self.data_dir = Path("/tmp/urban-air-data")
+        else:
+            self.data_dir = Path("backend/data")
+        try:
+            self.data_dir.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            self.data_dir = Path("/tmp/urban-air-data")
+            self.data_dir.mkdir(parents=True, exist_ok=True)
         self.store_file = self.data_dir / "datastore.json"
         self._load_local_data()
 
