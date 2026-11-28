@@ -104,14 +104,45 @@ export const AdaptiveQuestion: React.FC<AdaptiveQuestionProps> = ({
 
   const hasSelection = selectedValues.length > 0;
 
+  const getContextLabel = (): string | null => {
+    if (question.activity_id) return question.activity_id;
+    switch (question.target_field) {
+      case 'equipment':
+        return 'Home Equipment';
+      case 'household':
+        return 'Household';
+      case 'indoor_alternative':
+        return 'Outdoor Exercise';
+      case 'cooking_exhaust':
+        return 'Cooking';
+      case 'commute_mask':
+        return 'Commute';
+      case 'indoor_play_area':
+        return 'Indoor Play';
+      case 'purifier_bedroom':
+        return 'Bedroom Air';
+      default:
+        return question.source === 'ai' ? 'Your Goal' : null;
+    }
+  };
+
+  const contextLabel = getContextLabel();
+
   return (
     <div className="flex-1 flex flex-col justify-between max-w-lg mx-auto w-full py-4">
       {/* Top Question Header */}
       <div>
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-xs font-bold text-emerald-700 tracking-wider uppercase">
-            {stepLabel || (question.source === 'ai' ? 'Follow-up' : 'Check-in')}
-          </span>
+        <div className="flex items-center justify-between gap-2 mb-2">
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-bold text-emerald-700 tracking-wider uppercase">
+              {stepLabel || (question.source === 'ai' ? 'Follow-up' : 'Check-in')}
+            </span>
+            {contextLabel && (
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">
+                For: {contextLabel}
+              </span>
+            )}
+          </div>
           {question.allow_skip && (
             <span className="text-xs font-semibold text-slate-400">
               Optional

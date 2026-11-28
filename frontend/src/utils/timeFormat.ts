@@ -31,3 +31,15 @@ export function to24hString(hour12: number, minute: string, period: 'AM' | 'PM')
   const mins = minute.padStart(2, '0');
   return `${String(h).padStart(2, '0')}:${mins}`;
 }
+
+/**
+ * Step a 24-hour "HH:MM" time string by `deltaMinutes` (e.g. +15 or -15).
+ */
+export function stepTimeMinutes(time24: string, deltaMinutes: number): string {
+  const [hStr = '9', mStr = '0'] = (time24 || '09:00').split(':');
+  const totalMins = (parseInt(hStr, 10) || 0) * 60 + (parseInt(mStr, 10) || 0);
+  const nextTotal = ((totalMins + deltaMinutes) % 1440 + 1440) % 1440;
+  const nextH = Math.floor(nextTotal / 60);
+  const nextM = nextTotal % 60;
+  return `${String(nextH).padStart(2, '0')}:${String(nextM).padStart(2, '0')}`;
+}

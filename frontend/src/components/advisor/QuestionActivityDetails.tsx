@@ -71,6 +71,23 @@ function formatDurationLabel(mins?: number): string {
   return `${m} min`;
 }
 
+function getActivitySuggestions(name: string): { windows: string[]; durations: number[] } {
+  const lower = name.toLowerCase();
+  if (['garden', 'walk', 'run', 'cycl', 'outdoor', 'sport', 'park', 'pet'].some((k) => lower.includes(k))) {
+    return { windows: ['Early morning', 'Evening'], durations: [30, 45] };
+  }
+  if (['cook', 'clean'].some((k) => lower.includes(k))) {
+    return { windows: ['Morning', 'Evening'], durations: [30, 60] };
+  }
+  if (['work', 'study', 'read', 'project'].some((k) => lower.includes(k))) {
+    return { windows: ['Morning', 'Afternoon'], durations: [60, 120] };
+  }
+  if (['yoga', 'meditat', 'workout', 'exercise'].some((k) => lower.includes(k))) {
+    return { windows: ['Early morning', 'Evening'], durations: [30, 45] };
+  }
+  return { windows: ['Morning'], durations: [30] };
+}
+
 export const QuestionActivityDetails: React.FC<QuestionActivityDetailsProps> = ({
   activityName,
   activityIndex,
@@ -190,6 +207,7 @@ export const QuestionActivityDetails: React.FC<QuestionActivityDetailsProps> = (
     : Boolean(currentDetails.when && (currentDetails.duration || currentDetails.duration_minutes));
 
   const fixedDurationMins = computeMinutesBetween(currentDetails.start_time, currentDetails.end_time);
+  const suggestions = getActivitySuggestions(activityName);
 
   return (
     <div className="flex-1 flex flex-col justify-between max-w-lg mx-auto w-full py-4">
@@ -198,18 +216,23 @@ export const QuestionActivityDetails: React.FC<QuestionActivityDetailsProps> = (
           <span className="text-xs font-bold text-emerald-700 tracking-wider uppercase">
             Activity {activityIndex + 1} of {totalActivities}
           </span>
-          <span className="px-2.5 py-1 bg-emerald-100 text-emerald-800 rounded-full text-xs font-extrabold truncate max-w-[200px]">
-            {activityName}
-          </span>
         </div>
 
         <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mb-1">
-          {isFixed ? 'Set your schedule' : 'When and how long?'}
+          {isFixed ? (
+            <>
+              Set your schedule for <span className="text-emerald-700">{activityName}</span>
+            </>
+          ) : (
+            <>
+              When and how long for <span className="text-emerald-700">{activityName}</span>?
+            </>
+          )}
         </h2>
         <p className="text-xs text-slate-500 mb-6">
           {isFixed
-            ? 'Enter your actual start and finish times.'
-            : 'Choose your preferred window and duration.'}
+            ? `Enter your actual start and finish times for ${activityName}.`
+            : `Choose your preferred window and duration for ${activityName} (suggested options are highlighted).`}
         </p>
 
         <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col gap-5">
@@ -365,18 +388,26 @@ export const QuestionActivityDetails: React.FC<QuestionActivityDetailsProps> = (
                 <div className="grid grid-cols-3 gap-2">
                   {WHEN_WINDOWS.map((opt) => {
                     const isSelected = currentDetails.when === opt.label;
+                    const isSuggested = suggestions.windows.includes(opt.label);
                     return (
                       <button
                         key={opt.label}
                         type="button"
                         onClick={() => handleFlexibleWhenSelect(opt)}
-                        className={`py-2.5 px-2 rounded-xl text-xs font-semibold text-center transition cursor-pointer border ${
+                        className={`py-2.5 px-2 rounded-xl text-xs font-semibold text-center transition cursor-pointer border flex flex-col items-center justify-center gap-0.5 ${
                           isSelected
                             ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                            : isSuggested
+                            ? 'bg-emerald-50/60 text-emerald-900 border-emerald-200 hover:bg-emerald-50'
                             : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                         }`}
                       >
-                        {opt.label}
+                        <span>{opt.label}</span>
+                        {isSuggested && !isSelected && (
+                          <span className="text-[9px] font-bold uppercase tracking-wider text-emerald-700">
+                            Suggested
+                          </span>
+                        )}
                       </button>
                     );
                   })}
@@ -394,18 +425,26 @@ export const QuestionActivityDetails: React.FC<QuestionActivityDetailsProps> = (
                     const isSelected =
                       currentDetails.duration_minutes === opt.minutes ||
                       currentDetails.duration === opt.label;
+                    const isSuggested = suggestions.durations.includes(opt.minutes);
                     return (
                       <button
                         key={opt.label}
                         type="button"
                         onClick={() => handleFlexibleDurationSelect(opt)}
-                        className={`py-2.5 px-2 rounded-xl text-xs font-semibold text-center transition cursor-pointer border ${
+                        className={`py-2.5 px-2 rounded-xl text-xs font-semibold text-center transition cursor-pointer border flex flex-col items-center justify-center gap-0.5 ${
                           isSelected
                             ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                            : isSuggested
+                            ? 'bg-emerald-50/60 text-emerald-900 border-emerald-200 hover:bg-emerald-50'
                             : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                         }`}
                       >
-                        {opt.label}
+                        <span>{opt.label}</span>
+                        {isSuggested && !isSelected && (
+                          <span className="text-[9px] font-bold uppercase tracking-wider text-emerald-700">
+                            Suggested
+                          </span>
+                        )}
                       </button>
                     );
                   })}

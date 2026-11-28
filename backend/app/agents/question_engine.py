@@ -252,23 +252,31 @@ class QuestionEngine:
                         followup_count=followup_count + 1,
                     )
 
-            # Custom Entry Check C: Custom activity missing duration (e.g. "I want to do yoga.")
+            # Custom Entry Check C: Custom activity missing duration (only if not already set in activity_details)
+            entry_desc = (parsed.get("description") or entry.get("raw_text") or "this activity").strip()
+            has_detail_duration = any(
+                isinstance(det, dict) and (det.get("duration_minutes") or det.get("duration"))
+                for act, det in details.items()
+                if entry_desc.lower() in act.lower() or act.lower() in entry_desc.lower()
+            )
             if (
                 parsed.get("entry_type") == "activity"
                 and parsed.get("explicit_duration_minutes") is None
+                and not has_detail_duration
                 and "duration" in missing
             ):
-                skey = f"{_slug(parsed.get('description', 'custom'))}_duration"
+                skey = f"{_slug(entry_desc)}_duration"
                 qid = f"q_followup_{skey}"
                 if _can_ask(qid, skey):
+                    short_name = entry_desc[:28]
                     return AdvisorAnswerResponse(
                         status="next_question",
                         question=AdvisorQuestion(
                             question_id=qid,
                             semantic_key=skey,
                             target_field="duration_minutes",
-                            activity_id=entry.get("entry_id"),
-                            text="How long would you like to practise?",
+                            activity_id=short_name,
+                            text=f"How long for {short_name}?",
                             type="single",
                             options=[
                                 AdvisorOption(id="15", label="15 min", icon="clock"),
@@ -283,20 +291,50 @@ class QuestionEngine:
                     )
 
         # Check Q1: Outdoor Exercise -> Indoor Workout Alternative
-        outdoor_exercise = any(act in activities for act in ["walk / run", "run", "walk", "cycling", "outdoor sports"])
-        if outdoor_exercise and _can_ask("q_followup_indoor_workout", "indoor_workout_acceptance"):
+        outdoor_exercise_act = next(
+            (act for act in context.get("selected_activities", []) if any(k in act.lower() for k in ["walk", "run", "cycling", "outdoor sports"])),
+            None,
+        )
+        if outdoor_exercise_act and _can_ask("q_followup_indoor_workout", "indoor_workout_acceptance"):
             return AdvisorAnswerResponse(
                 status="next_question",
                 question=AdvisorQuestion(
                     question_id="q_followup_indoor_workout",
                     semantic_key="indoor_workout_acceptance",
                     target_field="indoor_alternative",
-                    text="Indoor workout okay?",
+                    activity_id=outdoor_exercise_act,
+                    text=f"Indoor backup okay for {outdoor_exercise_act}?",
                     type="single",
                     options=[
                         AdvisorOption(id="yes", label="Yes", icon="check"),
                         AdvisorOption(id="no", label="No", icon="x"),
                         AdvisorOption(id="maybe", label="Maybe", icon="help-circle"),
+                    ],
+                    allow_skip=True,
+                    source="ai",
+                ),
+                followup_count=followup_count + 1,
+            )
+
+        # Check Q1b: Gardening / Outdoor Hobby -> Mask or timing flexibility
+        gardening_act = next(
+            (act for act in context.get("selected_activities", []) if "garden" in act.lower() or "park" in act.lower()),
+            None,
+        )
+        if gardening_act and _can_ask("q_followup_outdoor_hobby_aqi", "outdoor_hobby_aqi_flex"):
+            return AdvisorAnswerResponse(
+                status="next_question",
+                question=AdvisorQuestion(
+                    question_id="q_followup_outdoor_hobby_aqi",
+                    semantic_key="outdoor_hobby_aqi_flex",
+                    target_field="outdoor_hobby_flex",
+                    activity_id=gardening_act,
+                    text=f"Shift {gardening_act} if AQI rises?",
+                    type="single",
+                    options=[
+                        AdvisorOption(id="shift_time", label="Shift time", icon="clock"),
+                        AdvisorOption(id="wear_mask", label="Wear mask", icon="shield"),
+                        AdvisorOption(id="keep_same", label="Keep same", icon="check"),
                     ],
                     allow_skip=True,
                     source="ai",
@@ -314,6 +352,7 @@ class QuestionEngine:
                     question_id="q_followup_cooking_exhaust",
                     semantic_key="cooking_exhaust_usage",
                     target_field="cooking_exhaust",
+                    activity_id="Cooking",
                     text="Use exhaust while cooking?",
                     type="single",
                     options=[

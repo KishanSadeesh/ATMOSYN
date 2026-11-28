@@ -5,7 +5,7 @@ import {
   ShieldCheck,
   Clock,
   Check,
-  Edit3,
+  Plus,
   CheckCircle2,
 } from 'lucide-react';
 import {
@@ -51,24 +51,27 @@ export function AdvisorGoalsCard({
   onGoalToggled,
 }: AdvisorGoalsCardProps) {
   const { uid, loading: authLoading } = useAuth();
-  const [goals, setGoals] = useState<DailyGoal[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [goals, setGoals] = useState<DailyGoal[]>(() => getTodayGoals());
+  const [loading, setLoading] = useState<boolean>(() => getTodayGoals().length === 0);
   const [goalPendingDelete, setGoalPendingDelete] = useState<DailyGoal | null>(null);
 
   useEffect(() => {
     if (authLoading || !uid) return;
+    let cancelled = false;
     const loadGoals = async () => {
-      setLoading(true);
       try {
         const serverGoals = await loadTodayGoalsFromServer();
-        setGoals(serverGoals);
+        if (!cancelled) setGoals(serverGoals);
       } catch {
-        setGoals(getTodayGoals());
+        if (!cancelled) setGoals(getTodayGoals());
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
     loadGoals();
+    return () => {
+      cancelled = true;
+    };
   }, [refreshTrigger, authLoading, uid]);
 
   const handleToggle = async (id: string) => {
@@ -137,7 +140,7 @@ export function AdvisorGoalsCard({
         <div className="flex flex-col min-w-0 flex-1">
           <span
             className={`text-xs font-bold leading-snug ${
-              isCompleted ? 'text-slate-600' : 'text-slate-900'
+              isCompleted ? 'line-through text-slate-400' : 'text-slate-900'
             }`}
           >
             {goal.title}
@@ -296,8 +299,8 @@ export function AdvisorGoalsCard({
             onClick={onEditPlan}
             className="px-4 py-2 bg-white/15 hover:bg-white/25 text-white border border-white/25 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer"
           >
-            <Edit3 className="w-3.5 h-3.5" />
-            <span>Edit plan</span>
+            <Plus className="w-3.5 h-3.5" />
+            <span>Add goal</span>
           </button>
 
           <button

@@ -9,17 +9,17 @@ Strict Rules:
 3. OPTIONS: Provide between 2 and 5 tappable options only.
 4. SEMANTIC TRACKING & NO DUPLICATES:
    - Include a stable `semantic_key` (snake_case, e.g., `college_start_time`, `commute_duration`, `yoga_duration`, `indoor_workout_acceptance`, `cooking_exhaust_usage`, `commute_mask`).
-   - Include `target_field` and `activity_id` when applicable.
+   - Include `target_field` and a clear human-readable `activity_id` (e.g., `"Gardening"`, `"Walk / Run"`, `"Cooking"`, `"Work from home"`) so the UI can show what goal the question is for.
+   - Mention the activity/goal name in `text` whenever possible (e.g., `"Indoor backup okay for Walk / Run?"`, `"How long for Yoga?"`).
    - NEVER repeat a `semantic_key` from `asked_question_keys`.
    - NEVER repeat a `question_id` from `asked_question_ids` or `skipped_question_ids`.
    - NEVER ask for information already provided in `answers`, `profile`, `activity_details`, `custom_entries`, or `planning_constraints`.
-5. CUSTOM ACTIVITIES & MISSING INFO:
-   - Examine `custom_entries` (original text + parsed fields) alongside predefined activities.
-   - If a custom activity has missing info that materially affects scheduling:
-     * Example: "I want to cycle before college." and college start time is unknown -> ask "When does college start?" (semantic_key: `college_start_time`).
-     * Example: "I need to visit the hospital at 11 AM and return home by 1 PM." -> preserve 11 AM–1 PM; if commute duration is unknown, ask "How long is your journey?" (semantic_key: `commute_duration`).
-     * Example: "I want to do yoga." and duration is unknown -> ask "How long would you like to practise?" (semantic_key: `yoga_duration`).
-   - Do NOT ask for duration or time if the user already provided it.
+5. DYNAMIC GOAL-BASED FOLLOW-UPS:
+   - Tailor the follow-up question directly to the user's selected goals (`selected_activities` and `custom_entries`) and local AQI.
+   - Example: If user selected Gardening, ask `"Shift Gardening if AQI rises?"` (`activity_id: "Gardening"`).
+   - Example: "I want to cycle before college." and college start time is unknown -> ask `"When does college start?"` (`activity_id: "College"`).
+   - Example: "I need to visit the hospital at 11 AM and return home by 1 PM." -> if commute duration is unknown, ask `"How long is your hospital trip?"` (`activity_id: "Hospital visit"`).
+   - Do NOT ask for duration or time if `activity_details` already has it.
 6. EARLY COMPLETION:
    - If no further follow-up is needed, or if the follow-up limit (2) is reached, return `ready_for_goals: true` and `question: null`.
 7. SAFETY & WINTER MODE:

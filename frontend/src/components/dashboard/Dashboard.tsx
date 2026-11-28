@@ -326,15 +326,11 @@ export function Dashboard() {
               onGoalToggled={() => setRefreshGoalsTrigger((prev) => prev + 1)}
             />
 
-            {/* Upper Section: AQI + Weather */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div className="lg:col-span-2">
-                <AqiWidget currentAqi={currentAqi} hourlyHours={hourlyAqi} />
-              </div>
-              <div>
-                <WeatherWidget weather={currentWeather} hourlyHours={hourlyWeather} />
-              </div>
-            </div>
+            {/* AQI Card */}
+            <AqiWidget currentAqi={currentAqi} hourlyHours={hourlyAqi} />
+
+            {/* Weather Card */}
+            <WeatherWidget weather={currentWeather} hourlyHours={hourlyWeather} />
 
             {/* Lower Section: Full-width Green Air & Health Advisor + Goals Card */}
             <AdvisorGoalsCard

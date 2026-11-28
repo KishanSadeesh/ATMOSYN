@@ -106,7 +106,7 @@ export const AdvisorView: React.FC<AdvisorViewProps> = ({
   const [dynamicQuestionIndex, setDynamicQuestionIndex] = useState<number>(0);
   const [allQuestions, setAllQuestions] = useState<AdvisorQuestion[]>(CORE_QUESTIONS);
   const [goalLoadingError, setGoalLoadingError] = useState<string | null>(null);
-  const [sessionLoading, setSessionLoading] = useState<boolean>(true);
+  const [sessionLoading, setSessionLoading] = useState<boolean>(initialMode === 'default');
   const [savedProfile, setSavedProfile] = useState<{ household: string[]; equipment: string[] } | null>(null);
   const [showProfileReuse, setShowProfileReuse] = useState<boolean>(false);
   const [isSubmittingAi, setIsSubmittingAi] = useState<boolean>(false);
@@ -988,6 +988,7 @@ export const AdvisorView: React.FC<AdvisorViewProps> = ({
                 ...(edits?.title ? { title: edits.title } : {}),
                 ...(edits?.reason ? { reason: edits.reason } : {}),
                 ...(edits?.start_time ? { start_time: edits.start_time } : {}),
+                ...(edits?.duration_minutes ? { duration_minutes: edits.duration_minutes } : {}),
                 ...(edits?.priority ? { priority: edits.priority } : {}),
                 ...(edits?.linked_activity ? { linked_activity: edits.linked_activity } : {}),
               });
