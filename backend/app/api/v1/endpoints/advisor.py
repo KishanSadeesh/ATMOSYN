@@ -485,6 +485,7 @@ async def handle_goal_decision(
             "tips": goal_data.get("tips", []),
             "priority": new_priority,
             "status": "added",
+            "createdAt": datetime.now(timezone.utc).isoformat(),
         }
         await firestore_service.save_daily_goal(daily_goal)
     elif request.decision == "skipped":

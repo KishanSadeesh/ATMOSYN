@@ -1,6 +1,5 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { 
-  Wind, 
   MapPin, 
   Search, 
   Navigation, 
@@ -31,6 +30,18 @@ export function Header({
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [locationNotice, setLocationNotice] = useState<string | null>(null);
+  const [isLocationInfoOpen, setIsLocationInfoOpen] = useState(false);
+  const locationBoxRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (locationBoxRef.current && !locationBoxRef.current.contains(e.target as Node)) {
+        setIsLocationInfoOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -50,15 +61,17 @@ export function Header({
   return (
     <header className="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs px-4 sm:px-6 py-3.5">
       <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        {/* Brand & Active Location */}
+        {/* Brand */}
         <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center text-white shadow-xs shrink-0">
-            <Wind className="w-5 h-5" />
-          </div>
+          <img
+            src="/logo.png"
+            alt="ATMOSYN logo"
+            className="w-11 h-11 object-contain shrink-0"
+          />
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 leading-tight">
-                Urban Air Guardian
+              <h1 className="font-brand italic text-xl sm:text-2xl font-bold tracking-tight bg-gradient-to-r from-blue-700 via-teal-500 to-emerald-500 bg-clip-text text-transparent leading-tight pr-1">
+                ATMOSYN
               </h1>
               {isWinterMode && (
                 <span className="text-[10px] font-bold bg-sky-100 text-sky-800 border border-sky-200 px-2 py-0.5 rounded-full">
@@ -66,26 +79,14 @@ export function Header({
                 </span>
               )}
             </div>
-
-            <div className="flex items-center gap-1.5 text-xs text-slate-600 font-medium mt-0.5">
-              <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-              <span className="font-bold text-slate-800">{locationName || "Detecting location..."}</span>
-              {stationName && (
-                <span className="text-slate-400 text-[11px] hidden md:inline">
-                  • Station: {stationName}
-                </span>
-              )}
-              {lastUpdated && (
-                <span className="text-slate-400 text-[11px]">
-                  • Updated {lastUpdated}
-                </span>
-              )}
-            </div>
+            <p className="text-[11px] sm:text-xs text-slate-500 font-medium leading-tight">
+              Your Intelligent Air &amp; Health Advisor
+            </p>
           </div>
         </div>
 
-        {/* Action Controls: Search, GPS Detect, Refresh */}
-        <div className="flex items-center gap-2">
+        {/* Action Controls: Search, GPS Detect, Refresh, Location (right-most) */}
+        <div className="flex flex-wrap items-center gap-2">
           {/* City Search Form */}
           {isSearchOpen ? (
             <form onSubmit={handleSearchSubmit} className="flex items-center gap-1.5">
@@ -142,6 +143,45 @@ export function Header({
           >
             <RotateCw className={`w-4 h-4 text-slate-600 ${isRefreshing ? 'animate-spin text-emerald-600' : ''}`} />
           </button>
+
+          {/* Location Pill (Right-most) with Hover / Click Details Popover */}
+          <div
+            ref={locationBoxRef}
+            className="relative"
+            onMouseEnter={() => setIsLocationInfoOpen(true)}
+            onMouseLeave={() => setIsLocationInfoOpen(false)}
+          >
+            <button
+              type="button"
+              onClick={() => setIsLocationInfoOpen((prev) => !prev)}
+              className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+              aria-expanded={isLocationInfoOpen}
+              aria-label="Location and monitoring station details"
+            >
+              <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+              <span className="max-w-[160px] truncate">{locationName || "Detecting..."}</span>
+            </button>
+
+            {isLocationInfoOpen && (
+              <div className="absolute right-0 top-full mt-2 w-72 bg-white rounded-xl border border-slate-200 shadow-lg p-3 z-50 text-left">
+                <div className="text-[11px] font-bold text-slate-900 mb-1">
+                  {locationName || "Current Location"}
+                </div>
+                {stationName ? (
+                  <p className="text-xs text-slate-600 leading-snug">
+                    Station: {stationName}
+                  </p>
+                ) : (
+                  <p className="text-xs text-slate-400">Fetching station details...</p>
+                )}
+                {lastUpdated && (
+                  <p className="text-[11px] text-slate-400 mt-1.5 pt-1.5 border-t border-slate-100">
+                    • Updated {lastUpdated}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 

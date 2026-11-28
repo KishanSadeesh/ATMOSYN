@@ -85,6 +85,8 @@ export interface GoalItem {
 
 export interface DailyGoal extends GoalItem {
   completed: boolean;
+  date?: string;
+  created_at?: string;
   completed_at?: string;
   decision?: GoalDecision;
 }
