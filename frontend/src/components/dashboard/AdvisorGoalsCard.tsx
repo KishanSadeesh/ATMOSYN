@@ -5,7 +5,6 @@ import {
   ShieldCheck,
   Clock,
   Check,
-  Pencil,
   Edit3,
   CheckCircle2,
 } from 'lucide-react';
@@ -14,9 +13,17 @@ import {
   toggleGoalOnServer,
   getTodayGoals,
   toggleGoalCompleted,
+  removeGoalFromToday,
+  updateGoalOnServer,
 } from '../../services/advisorStorage';
 import { useAuth } from '../../contexts/AuthContext';
 import { formatTime12h } from '../../utils/timeFormat';
+import { GoalActionsMenu } from '../common/GoalActionsMenu';
+import {
+  DeleteGoalConfirmModal,
+  shouldSkipDeleteConfirm,
+  setSkipDeleteConfirm,
+} from '../common/DeleteGoalConfirmModal';
 import type { AdvisorStatus, DailyGoal } from '../../types/advisor';
 
 interface AdvisorGoalsCardProps {
@@ -46,6 +53,7 @@ export function AdvisorGoalsCard({
   const { uid, loading: authLoading } = useAuth();
   const [goals, setGoals] = useState<DailyGoal[]>([]);
   const [loading, setLoading] = useState(true);
+  const [goalPendingDelete, setGoalPendingDelete] = useState<DailyGoal | null>(null);
 
   useEffect(() => {
     if (authLoading || !uid) return;
@@ -71,6 +79,21 @@ export function AdvisorGoalsCard({
 
     if (prevGoal) {
       await toggleGoalOnServer(id, prevGoal.completed);
+    }
+  };
+
+  const executeDeleteGoal = async (goal: DailyGoal) => {
+    const updated = removeGoalFromToday(goal.goal_id);
+    setGoals(updated);
+    onGoalToggled?.();
+    await updateGoalOnServer(goal.goal_id, { status: 'skipped' });
+  };
+
+  const handleRequestDelete = (goal: DailyGoal) => {
+    if (shouldSkipDeleteConfirm()) {
+      executeDeleteGoal(goal);
+    } else {
+      setGoalPendingDelete(goal);
     }
   };
 
@@ -132,19 +155,12 @@ export function AdvisorGoalsCard({
         </div>
       </div>
 
-      {/* Top-right Edit Icon */}
-      <button
-        type="button"
-        aria-label={`Edit ${goal.title}`}
-        title="Edit goal"
-        onClick={(e) => {
-          e.stopPropagation();
-          onEditGoal?.(goal);
-        }}
-        className="p-1.5 rounded-lg text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 transition shrink-0 cursor-pointer"
-      >
-        <Pencil className="w-3.5 h-3.5" />
-      </button>
+      {/* Top-right 3-Dots Menu */}
+      <GoalActionsMenu
+        goalTitle={goal.title}
+        onEdit={() => onEditGoal?.(goal)}
+        onDelete={() => handleRequestDelete(goal)}
+      />
     </div>
   );
 
@@ -295,6 +311,21 @@ export function AdvisorGoalsCard({
           </button>
         </div>
       </div>
+
+      {goalPendingDelete && (
+        <DeleteGoalConfirmModal
+          goalTitle={goalPendingDelete.title}
+          onCancel={() => setGoalPendingDelete(null)}
+          onConfirm={(dontAskAgain) => {
+            if (dontAskAgain) {
+              setSkipDeleteConfirm(true);
+            }
+            const target = goalPendingDelete;
+            setGoalPendingDelete(null);
+            executeDeleteGoal(target);
+          }}
+        />
+      )}
     </div>
   );
 }
