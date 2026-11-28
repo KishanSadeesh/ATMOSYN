@@ -4,7 +4,9 @@ import {
   RotateCcw,
   AlertTriangle,
   CalendarCheck,
-  ArrowRight
+  ArrowRight,
+  Pencil,
+  Plus,
 } from 'lucide-react';
 import type { DailyGoal } from '../../types/advisor';
 
@@ -13,13 +15,17 @@ interface AdvisorCompletedScreenProps {
   onDone: () => void;
   onStartOver: () => void;
   onReviewGoals?: () => void;
+  onEditGoal?: (goal: DailyGoal) => void;
+  onAddGoal?: () => void;
 }
 
 export const AdvisorCompletedScreen: React.FC<AdvisorCompletedScreenProps> = ({
   addedGoals,
   onDone,
   onStartOver,
-  onReviewGoals
+  onReviewGoals,
+  onEditGoal,
+  onAddGoal,
 }) => {
   const [showConfirmReset, setShowConfirmReset] = useState(false);
 
@@ -125,20 +131,31 @@ export const AdvisorCompletedScreen: React.FC<AdvisorCompletedScreenProps> = ({
           {addedGoals.map((g) => (
             <div
               key={g.goal_id}
-              className="p-3 bg-slate-50 border border-slate-200/80 rounded-xl flex items-center justify-between text-xs"
+              className="p-3 bg-slate-50 border border-slate-200/80 rounded-xl flex items-start justify-between text-xs gap-2"
             >
-              <div className="flex flex-col gap-0.5">
+              <div className="flex flex-col gap-0.5 min-w-0 flex-1">
                 <span className="font-bold text-slate-800">{g.title}</span>
                 <span className="text-[11px] text-slate-400">{g.reason}</span>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0 ml-3">
+              <div className="flex items-center gap-1.5 shrink-0 ml-2">
                 <span className="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700 font-semibold text-[11px]">
                   {g.start_time}
                 </span>
                 <span className="text-[11px] text-slate-400 font-medium">
                   {g.duration_minutes}m
                 </span>
+                {onEditGoal && (
+                  <button
+                    type="button"
+                    onClick={() => onEditGoal(g)}
+                    title="Edit goal"
+                    aria-label={`Edit ${g.title}`}
+                    className="p-1.5 rounded-lg text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 transition cursor-pointer"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                  </button>
+                )}
               </div>
             </div>
           ))}
@@ -156,7 +173,18 @@ export const AdvisorCompletedScreen: React.FC<AdvisorCompletedScreenProps> = ({
           <ArrowRight className="w-4 h-4" />
         </button>
 
-        {onReviewGoals && (
+        {onAddGoal && (
+          <button
+            type="button"
+            onClick={onAddGoal}
+            className="w-full py-2.5 px-4 text-xs font-semibold text-emerald-700 hover:text-emerald-800 transition inline-flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>Add more goals / Edit plan</span>
+          </button>
+        )}
+
+        {onReviewGoals && !onEditGoal && (
           <button
             type="button"
             onClick={onReviewGoals}

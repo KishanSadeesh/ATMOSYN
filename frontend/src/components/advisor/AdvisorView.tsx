@@ -23,6 +23,7 @@ import {
   clearTodayGoals,
   getTodayGoals,
   createInitialSession,
+  updateGoalOnServer,
 } from '../../services/advisorStorage';
 import { advisorApi, profileApi } from '../../api/client';
 import { AdvisorEntryScreen } from './AdvisorEntryScreen';
@@ -32,6 +33,9 @@ import { AdaptiveQuestion } from './AdaptiveQuestion';
 import { GoalLoadingScreen } from './GoalLoadingScreen';
 import { GoalReviewScreen } from './GoalReviewScreen';
 import { AdvisorCompletedScreen } from './AdvisorCompletedScreen';
+import { PlanEditorScreen } from './PlanEditorScreen';
+
+export type AdvisorInitialMode = 'default' | 'view_goals' | 'edit_plan' | 'edit_goal';
 
 interface AdvisorViewProps {
   onClose: () => void;
@@ -40,6 +44,9 @@ interface AdvisorViewProps {
   currentWeather?: CurrentWeatherResponse | null;
   hourlyWeather?: HourlyWeatherItem[];
   forceRegenerate?: boolean;
+  initialMode?: AdvisorInitialMode;
+  initialEditGoal?: DailyGoal | null;
+  onGoalsChanged?: () => void;
 }
 
 // Fixed core questions for the advisor
@@ -85,9 +92,17 @@ export const AdvisorView: React.FC<AdvisorViewProps> = ({
   currentWeather,
   hourlyWeather = [],
   forceRegenerate = false,
+  initialMode = 'default',
+  initialEditGoal = null,
+  onGoalsChanged,
 }) => {
+  const skipEntryOnMount = forceRegenerate || initialMode !== 'default';
   const [session, setSession] = useState<AdvisorSession | null>(null);
-  const [isEntryView, setIsEntryView] = useState<boolean>(!forceRegenerate);
+  const [isEntryView, setIsEntryView] = useState<boolean>(!skipEntryOnMount);
+  const [showPlanEditor, setShowPlanEditor] = useState<boolean>(initialMode === 'edit_plan');
+  const [editingSingleGoal, setEditingSingleGoal] = useState<DailyGoal | null>(
+    initialMode === 'edit_goal' ? initialEditGoal : null
+  );
   const [dynamicQuestionIndex, setDynamicQuestionIndex] = useState<number>(0);
   const [allQuestions, setAllQuestions] = useState<AdvisorQuestion[]>(CORE_QUESTIONS);
   const [goalLoadingError, setGoalLoadingError] = useState<string | null>(null);
@@ -143,7 +158,7 @@ export const AdvisorView: React.FC<AdvisorViewProps> = ({
         console.error('Failed to load session:', err);
       } finally {
         setSessionLoading(false);
-        if (forceRegenerate) {
+        if (skipEntryOnMount) {
           setIsEntryView(false);
         } else {
           setIsEntryView(true);
@@ -151,7 +166,7 @@ export const AdvisorView: React.FC<AdvisorViewProps> = ({
       }
     };
     loadSession();
-  }, [forceRegenerate]);
+  }, [forceRegenerate, skipEntryOnMount]);
 
   // Update session and persist to server
   const updateSession = useCallback(
@@ -912,7 +927,7 @@ export const AdvisorView: React.FC<AdvisorViewProps> = ({
       {/* Top Bar */}
       <header className="px-4 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          {!isEntryView && session?.currentScreen !== 'goal_review' && (
+          {!isEntryView && session?.currentScreen !== 'goal_review' && !editingSingleGoal && !showPlanEditor && initialMode !== 'view_goals' && (
             <button
               type="button"
               onClick={handleBack}
@@ -948,8 +963,75 @@ export const AdvisorView: React.FC<AdvisorViewProps> = ({
       )}
 
       {/* Screen Body */}
-      <main className="flex-1 flex flex-col px-4 sm:px-6 overflow-y-auto">
-        {isEntryView ? (
+      <main className="flex-1 flex flex-col px-4 sm:px-6 overflow-y-auto bg-slate-50/50">
+        {editingSingleGoal ? (
+          <GoalReviewScreen
+            goal={{
+              goal_id: editingSingleGoal.goal_id,
+              title: editingSingleGoal.title,
+              start_time: editingSingleGoal.start_time,
+              duration_minutes: editingSingleGoal.duration_minutes,
+              place_type: editingSingleGoal.place_type,
+              linked_activity: editingSingleGoal.linked_activity,
+              reason: editingSingleGoal.reason,
+              tips: editingSingleGoal.tips || [],
+              priority: editingSingleGoal.priority,
+            }}
+            currentIndex={0}
+            totalGoals={1}
+            availableActivities={session?.selectedActivities || []}
+            decision={editingSingleGoal.decision || 'added'}
+            isSingleEdit={true}
+            onAdd={async (edits) => {
+              await updateGoalOnServer(editingSingleGoal.goal_id, {
+                status: editingSingleGoal.completed ? 'done' : 'added',
+                ...(edits?.title ? { title: edits.title } : {}),
+                ...(edits?.reason ? { reason: edits.reason } : {}),
+                ...(edits?.start_time ? { start_time: edits.start_time } : {}),
+                ...(edits?.priority ? { priority: edits.priority } : {}),
+                ...(edits?.linked_activity ? { linked_activity: edits.linked_activity } : {}),
+              });
+              onGoalsChanged?.();
+              if (initialMode === 'edit_goal') {
+                onClose();
+              } else {
+                setEditingSingleGoal(null);
+              }
+            }}
+            onSkip={async () => {
+              await updateGoalOnServer(editingSingleGoal.goal_id, { status: 'skipped' });
+              onGoalsChanged?.();
+              if (initialMode === 'edit_goal') {
+                onClose();
+              } else {
+                setEditingSingleGoal(null);
+              }
+            }}
+            onBack={() => {
+              if (initialMode === 'edit_goal') {
+                onClose();
+              } else {
+                setEditingSingleGoal(null);
+              }
+            }}
+          />
+        ) : showPlanEditor ? (
+          <PlanEditorScreen
+            onBack={() => {
+              if (initialMode === 'edit_plan') {
+                onClose();
+              } else {
+                setShowPlanEditor(false);
+              }
+            }}
+            onEditGoal={(goal) => setEditingSingleGoal(goal)}
+            onRunAdvisor={() => {
+              setShowPlanEditor(false);
+              handleStartOver();
+            }}
+            onGoalsChanged={() => onGoalsChanged?.()}
+          />
+        ) : isEntryView ? (
           <AdvisorEntryScreen
             status={session?.status || 'not_started'}
             onStart={handleStart}
@@ -1095,11 +1177,21 @@ export const AdvisorView: React.FC<AdvisorViewProps> = ({
             onBack={handleBack}
             onRegenerate={() => session && requestGoalGeneration(session, { allowFewerGoals: true })}
           />
+        ) : initialMode === 'view_goals' ? (
+          <AdvisorCompletedScreen
+            addedGoals={getTodayGoals()}
+            onDone={onClose}
+            onStartOver={handleStartOver}
+            onEditGoal={(goal) => setEditingSingleGoal(goal)}
+            onAddGoal={() => setShowPlanEditor(true)}
+          />
         ) : (
           <AdvisorCompletedScreen
             addedGoals={getTodayGoals()}
             onDone={onClose}
             onStartOver={handleStartOver}
+            onEditGoal={(goal) => setEditingSingleGoal(goal)}
+            onAddGoal={() => setShowPlanEditor(true)}
             onReviewGoals={() =>
               updateSession((prev) => ({
                 ...prev,

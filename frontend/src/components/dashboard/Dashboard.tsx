@@ -3,9 +3,10 @@ import { Header } from './Header';
 import { AqiWidget } from './AqiWidget';
 import { WeatherWidget } from './WeatherWidget';
 import { GoalsWidget } from './GoalsWidget';
+import { CurrentGoalBanner } from './CurrentGoalBanner';
 import { AdvisorCard } from './AdvisorCard';
 import { SkeletonLoader } from './SkeletonLoader';
-import { AdvisorView } from '../advisor/AdvisorView';
+import { AdvisorView, type AdvisorInitialMode } from '../advisor/AdvisorView';
 import { locationApi, airQualityApi, weatherApi, setAuthToken } from '../../api/client';
 import {
   loadSessionFromServer,
@@ -13,7 +14,7 @@ import {
 import { useAuth } from '../../contexts/AuthContext';
 import type { CurrentAQIResponse, HourlyAQIItem } from '../../types/aqi';
 import type { CurrentWeatherResponse, HourlyWeatherItem } from '../../types/weather';
-import type { AdvisorStatus } from '../../types/advisor';
+import type { AdvisorStatus, DailyGoal } from '../../types/advisor';
 import { AlertCircle, RotateCw, Wind, RefreshCw, X, Loader2 } from 'lucide-react';
 
 interface Coordinates {
@@ -42,6 +43,8 @@ export function Dashboard() {
   const [error, setError] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<string>('');
   const [isAdvisorOpen, setIsAdvisorOpen] = useState<boolean>(false);
+  const [advisorInitialMode, setAdvisorInitialMode] = useState<AdvisorInitialMode>('default');
+  const [editingGoal, setEditingGoal] = useState<DailyGoal | null>(null);
   const [forceRegenerate, setForceRegenerate] = useState<boolean>(false);
   const [advisorStatus, setAdvisorStatus] = useState<AdvisorStatus>('not_started');
   const [refreshGoalsTrigger, setRefreshGoalsTrigger] = useState<number>(0);
@@ -198,11 +201,29 @@ export function Dashboard() {
 
   const handleAdvisorClick = () => {
     setForceRegenerate(false);
+    setEditingGoal(null);
+    setAdvisorInitialMode(advisorStatus === 'completed' ? 'view_goals' : 'default');
+    setIsAdvisorOpen(true);
+  };
+
+  const handleEditPlanClick = () => {
+    setForceRegenerate(false);
+    setEditingGoal(null);
+    setAdvisorInitialMode('edit_plan');
+    setIsAdvisorOpen(true);
+  };
+
+  const handleEditGoalClick = (goal: DailyGoal) => {
+    setForceRegenerate(false);
+    setEditingGoal(goal);
+    setAdvisorInitialMode('edit_goal');
     setIsAdvisorOpen(true);
   };
 
   const handleAcceptUpdatePlan = () => {
     setAirChangedNotice(null);
+    setEditingGoal(null);
+    setAdvisorInitialMode('default');
     setForceRegenerate(true);
     setIsAdvisorOpen(true);
   };
@@ -210,6 +231,8 @@ export function Dashboard() {
   const handleAdvisorClose = () => {
     setIsAdvisorOpen(false);
     setForceRegenerate(false);
+    setEditingGoal(null);
+    setAdvisorInitialMode('default');
     syncAdvisorStatus();
   };
 
@@ -297,6 +320,13 @@ export function Dashboard() {
           <SkeletonLoader />
         ) : (
           <div className="flex flex-col gap-6">
+            {/* Simple Current 1-Goal Reminder */}
+            <CurrentGoalBanner
+              onOpenAdvisor={handleAdvisorClick}
+              refreshTrigger={refreshGoalsTrigger}
+              onGoalToggled={() => setRefreshGoalsTrigger((prev) => prev + 1)}
+            />
+
             {/* Upper Section: AQI + Weather */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
               <div className="lg:col-span-2">
@@ -309,7 +339,13 @@ export function Dashboard() {
 
             {/* Lower Section: Today's Goals + Advisor Card */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <GoalsWidget onOpenAdvisor={handleAdvisorClick} refreshTrigger={refreshGoalsTrigger} />
+              <GoalsWidget
+                onOpenAdvisor={handleAdvisorClick}
+                onEditPlan={handleEditPlanClick}
+                onEditGoal={handleEditGoalClick}
+                refreshTrigger={refreshGoalsTrigger}
+                onGoalToggled={() => setRefreshGoalsTrigger((prev) => prev + 1)}
+              />
               <AdvisorCard onPlanClick={handleAdvisorClick} status={advisorStatus} />
             </div>
           </div>
@@ -318,7 +354,7 @@ export function Dashboard() {
 
       {/* Footer */}
       <footer className="border-t border-slate-200 bg-white py-4 px-6 text-center text-xs text-slate-400">
-        Urban Air Guardian • Real Environmental Intelligence for Winter Smog & Daily Routines
+        ATMOSYN • Your Intelligent Air &amp; Health Advisor
       </footer>
 
       {/* Full-Page Personal Advisor View */}
@@ -330,6 +366,9 @@ export function Dashboard() {
           currentWeather={currentWeather}
           hourlyWeather={hourlyWeather}
           forceRegenerate={forceRegenerate}
+          initialMode={advisorInitialMode}
+          initialEditGoal={editingGoal}
+          onGoalsChanged={() => setRefreshGoalsTrigger((prev) => prev + 1)}
         />
       )}
     </div>
