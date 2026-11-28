@@ -590,7 +590,7 @@
       "selectedActivities": [],
       "weatherSnapshot": null,
       "processedAnswerEvents": {},
-      "updatedAt": "2026-11-28T14:47:20.887720+00:00",
+      "updatedAt": "2026-11-28T17:59:57.753976+00:00",
       "aqiSnapshot": null,
       "state": "reviewing_goals",
       "answeredQuestionIds": [],
@@ -640,7 +640,66 @@
       "date": "2026-11-28",
       "currentActivityIndex": 0,
       "skippedQuestionIds": [],
-      "sessionId": "session_1795877238_ewqnis",
+      "sessionId": "session_1795888793_12yldw",
+      "userId": "test_part8_user",
+      "answers": {}
+    },
+    "test_part8_user_2026-11-29": {
+      "sessionVersion": 1,
+      "selectedActivities": [],
+      "weatherSnapshot": null,
+      "processedAnswerEvents": {},
+      "updatedAt": "2026-11-28T19:58:37.101032+00:00",
+      "aqiSnapshot": null,
+      "state": "reviewing_goals",
+      "answeredQuestionIds": [],
+      "currentQuestionId": null,
+      "customEntries": [],
+      "generatedQuestions": [],
+      "generatedGoals": [
+        {
+          "duration_minutes": 480,
+          "linked_activity": "Office",
+          "schedule_type": "fixed",
+          "reason": "Essential trip.",
+          "place_type": "outdoor_essential",
+          "goal_id": "goal_001",
+          "end_time": "17:00",
+          "tips": [
+            "Wear N95 mask."
+          ],
+          "start_time": "07:00",
+          "priority": "high",
+          "title": "Early office commute"
+        },
+        {
+          "duration_minutes": 30,
+          "linked_activity": "Yoga",
+          "schedule_type": "flexible",
+          "reason": "Indoor practice.",
+          "place_type": "indoor",
+          "goal_id": "goal_002",
+          "end_time": "06:30",
+          "tips": [],
+          "start_time": "06:00",
+          "priority": "medium",
+          "title": "Morning yoga"
+        }
+      ],
+      "currentGoalIndex": 0,
+      "askedQuestionIds": [],
+      "currentStep": "goal_review",
+      "askedQuestionKeys": [],
+      "planningConstraints": [],
+      "followupCount": 0,
+      "goalDecisions": {
+        "goal_001": "added"
+      },
+      "activityDetails": {},
+      "date": "2026-11-29",
+      "currentActivityIndex": 0,
+      "skippedQuestionIds": [],
+      "sessionId": "session_1795895912_a5vjx1",
       "userId": "test_part8_user",
       "answers": {}
     }
@@ -705,9 +764,9 @@
     },
     "goal_001": {
       "goalId": "goal_001",
-      "sessionId": "session_1795877238_ewqnis",
+      "sessionId": "session_1795895912_a5vjx1",
       "userId": "test_part8_user",
-      "date": "2026-11-28",
+      "date": "2026-11-29",
       "title": "Early office commute",
       "startTime": "07:00",
       "durationMinutes": 480,
@@ -719,7 +778,8 @@
       ],
       "priority": "high",
       "status": "added",
-      "updatedAt": "2026-11-28T14:47:20.480057+00:00"
+      "createdAt": "2026-11-28T19:58:36.402366+00:00",
+      "updatedAt": "2026-11-28T19:58:36.402366+00:00"
     }
   }
 }
