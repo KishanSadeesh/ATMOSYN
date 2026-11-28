@@ -1,8 +1,9 @@
 import json
+import logging
 import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any, List
-from app.core.config import settings
+from typing import Dict, Any, List, Optional
+from app.core.llm import call_nvidia_json, get_nvidia_api_key
 from app.schemas.questionnaire import QuestionnaireSubmission, ActivityCategory
 from app.schemas.aqi import AQIResponse
 from app.schemas.weather import WeatherResponse
@@ -12,10 +13,12 @@ from app.schemas.routine import (
 )
 from app.agents.prompts import ROUTINE_SYSTEM_PROMPT
 
+logger = logging.getLogger(__name__)
+
 class RoutineGenerator:
     """
     Coordinates AI Routine Generation.
-    Uses Google GenAI SDK when GEMINI_API_KEY is available,
+    Uses NVIDIA NIM API when NVIDIA_API_KEY is available,
     with an intelligent rule-based engine fallback for zero-downtime testability.
     """
 
@@ -35,35 +38,22 @@ class RoutineGenerator:
             }
         }
 
-        # Try Google Gemini if API Key is configured
-        if settings.GEMINI_API_KEY:
+        # Try NVIDIA API if API Key is configured
+        if get_nvidia_api_key():
             try:
-                routine = await self._call_gemini_api(context_payload, aqi_data, weather_data, submission)
+                routine = await self._call_nvidia_api(context_payload)
                 if routine:
                     return routine
             except Exception as e:
-                # Log error and fall back to deterministic engine
-                print(f"[RoutineGenerator] Gemini API error, falling back to rule engine: {e}")
+                logger.warning(f"[RoutineGenerator] NVIDIA API error, falling back to rule engine: {e}")
 
         # Deterministic Intelligent Rule-Based Engine
         return self._generate_rule_based_routine(submission, aqi_data, weather_data)
 
-    async def _call_gemini_api(
+    async def _call_nvidia_api(
         self,
         context_payload: Dict[str, Any],
-        aqi_data: AQIResponse,
-        weather_data: WeatherResponse,
-        submission: QuestionnaireSubmission
-    ) -> RoutineResponse:
-        import google.generativeai as genai
-        genai.configure(api_key=settings.GEMINI_API_KEY)
-
-        # Use available model
-        model = genai.GenerativeModel(
-            model_name="gemini-1.5-flash",
-            system_instruction=ROUTINE_SYSTEM_PROMPT
-        )
-
+    ) -> Optional[RoutineResponse]:
         prompt = f"""
 Given the following user questionnaire and verified environmental data, generate a personalized daily routine in strictly valid JSON matching the schema.
 
@@ -99,16 +89,12 @@ Required Schema Keys:
   "important_notes": ["string"]
 }}
 """
-        response = await model.generate_content_async(prompt)
-        text = response.text.strip()
-        if text.startswith("```json"):
-            text = text[7:]
-        if text.endswith("```"):
-            text = text[:-3]
-        text = text.strip()
-
-        data = json.loads(text)
-        return RoutineResponse.model_validate(data)
+        return await call_nvidia_json(
+            system_prompt=ROUTINE_SYSTEM_PROMPT,
+            user_prompt=prompt,
+            temperature=0.2,
+            response_model=RoutineResponse,
+        )
 
     def _generate_rule_based_routine(
         self,

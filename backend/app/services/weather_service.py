@@ -2,6 +2,8 @@ import httpx
 from datetime import datetime, timezone
 from typing import Optional, List
 from fastapi import HTTPException
+from app.core.config import settings
+from app.core.cache import TTLCache
 from app.schemas.weather import (
     WeatherCurrent,
     HourlyWeatherItem,
@@ -36,9 +38,18 @@ WMO_WEATHER_CODES = {
 class WeatherService:
     BASE_URL = "https://api.open-meteo.com/v1/forecast"
 
+    def __init__(self):
+        self._current_cache = TTLCache(ttl_seconds=settings.CACHE_TTL_SECONDS)
+        self._hourly_cache = TTLCache(ttl_seconds=settings.CACHE_TTL_SECONDS)
+
     async def get_current_weather(
         self, lat: float, lon: float, location_name: str = "Selected Location"
     ) -> CurrentWeatherResponse:
+        cache_key = f"wcurr:{round(lat, 2)}:{round(lon, 2)}"
+        cached = self._current_cache.get(cache_key)
+        if cached is not None:
+            return cached
+
         params = {
             "latitude": lat,
             "longitude": lon,
@@ -73,12 +84,14 @@ class WeatherService:
                 source="Open-Meteo"
             )
 
-            return CurrentWeatherResponse(
+            result = CurrentWeatherResponse(
                 location_name=location_name,
                 latitude=lat,
                 longitude=lon,
                 current=weather_curr
             )
+            self._current_cache.set(cache_key, result)
+            return result
         except HTTPException:
             raise
         except Exception as e:
@@ -90,6 +103,11 @@ class WeatherService:
     async def get_hourly_weather(
         self, lat: float, lon: float, location_name: str = "Selected Location"
     ) -> HourlyWeatherResponse:
+        cache_key = f"whourly:{round(lat, 2)}:{round(lon, 2)}"
+        cached = self._hourly_cache.get(cache_key)
+        if cached is not None:
+            return cached
+
         params = {
             "latitude": lat,
             "longitude": lon,
@@ -141,13 +159,15 @@ class WeatherService:
                     )
                 )
 
-            return HourlyWeatherResponse(
+            result = HourlyWeatherResponse(
                 location_name=location_name,
                 latitude=lat,
                 longitude=lon,
                 source="Open-Meteo",
                 hours=hours_list
             )
+            self._hourly_cache.set(cache_key, result)
+            return result
         except HTTPException:
             raise
         except Exception as e:

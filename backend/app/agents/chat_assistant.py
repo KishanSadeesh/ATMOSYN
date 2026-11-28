@@ -1,11 +1,14 @@
 from typing import Optional, Dict, Any
-from app.core.config import settings
+import logging
+from app.core.llm import call_nvidia_chat, get_nvidia_api_key
 from app.agents.prompts import CHAT_SYSTEM_PROMPT
+
+logger = logging.getLogger(__name__)
 
 class ChatAssistant:
     """
     AI Conversational Assistant answering questions regarding AQI,
-    recommendations, precautions, and routine context.
+    recommendations, precautions, and routine context via NVIDIA API.
     """
 
     async def answer_question(
@@ -13,19 +16,20 @@ class ChatAssistant:
         query: str,
         context: Optional[Dict[str, Any]] = None
     ) -> str:
-        if settings.GEMINI_API_KEY:
+        if get_nvidia_api_key():
             try:
-                import google.generativeai as genai
-                genai.configure(api_key=settings.GEMINI_API_KEY)
-                model = genai.GenerativeModel(
-                    model_name="gemini-1.5-flash",
-                    system_instruction=CHAT_SYSTEM_PROMPT
-                )
                 prompt = f"User Question: {query}\n\nCurrent Environmental Context:\n{context or 'No environmental context provided.'}"
-                response = await model.generate_content_async(prompt)
-                return response.text.strip()
+                reply = await call_nvidia_chat(
+                    system_prompt=CHAT_SYSTEM_PROMPT,
+                    user_prompt=prompt,
+                    temperature=0.3,
+                    max_tokens=500,
+                    json_mode=False,
+                )
+                if reply:
+                    return reply
             except Exception as e:
-                print(f"[ChatAssistant] Gemini chat error: {e}")
+                logger.warning(f"[ChatAssistant] NVIDIA chat error: {e}")
 
         # Deterministic Contextual Fallback
         query_lower = query.lower()

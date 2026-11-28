@@ -64,22 +64,33 @@ export function HourlyAqiMeter({ hours }: HourlyAqiMeterProps) {
         >
           {hours.map((item, idx) => {
             const isNow = idx === 0;
-            const isBest = bestHour && item.time === bestHour.time && item.aqi < 200;
+            const hasData = item.aqi !== null && item.aqi !== undefined && !Number.isNaN(item.aqi);
+            const isBest = hasData && bestHour && item.time === bestHour.time && item.aqi < 200;
             const isSelected = selectedHour && selectedHour.time === item.time;
-            const color = item.aqi > 0 ? getAqiColor(item.aqi) : '#cbd5e1';
+            const color = hasData ? getAqiColor(item.aqi) : '#cbd5e1';
 
             return (
               <button
                 key={item.time || idx}
+                type="button"
                 onClick={() => setActiveHour(item)}
                 onMouseEnter={() => setActiveHour(item)}
                 onFocus={() => setActiveHour(item)}
-                className={`relative flex-1 h-full transition-all duration-150 focus:outline-hidden ${
+                aria-pressed={!!isSelected}
+                className={`relative flex-1 h-full transition-all duration-150 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-slate-900 ${
                   isSelected ? 'ring-2 ring-slate-900 z-10 scale-y-110 rounded-sm' : 'hover:opacity-90'
                 }`}
                 style={{ backgroundColor: color }}
-                title={`${formatHourLabel(item.time)}: AQI ${item.aqi} (${item.band}) - Forecast`}
-                aria-label={`Time: ${formatHourLabel(item.time)}, AQI: ${item.aqi}, Band: ${item.band}`}
+                title={
+                  hasData
+                    ? `${formatHourLabel(item.time)}: AQI ${item.aqi} (${item.band}) - Forecast`
+                    : `${formatHourLabel(item.time)}: No data`
+                }
+                aria-label={
+                  hasData
+                    ? `Time: ${formatHourLabel(item.time)}, AQI: ${item.aqi}, Band: ${item.band}, Forecast`
+                    : `Time: ${formatHourLabel(item.time)}, No data`
+                }
               >
                 {/* Now Marker */}
                 {isNow && (

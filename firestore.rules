@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ─── Users ───
+    // Each user can only read/write their own user document
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // ─── Profiles ───
+    // Each user can only read/write their own profile
+    match /profiles/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // ─── Advisor Sessions ───
+    // Document ID is {userId}_{date}, user can only access their own sessions
+    match /advisor_sessions/{sessionKey} {
+      allow read, write: if request.auth != null
+        && resource == null  // allow create
+        || (request.auth != null && resource.data.userId == request.auth.uid);
+      
+      // More specific rules:
+      allow create: if request.auth != null
+        && request.resource.data.userId == request.auth.uid;
+      allow read, update, delete: if request.auth != null
+        && resource.data.userId == request.auth.uid;
+    }
+
+    // ─── Daily Goals ───
+    // Each user can only access their own goals
+    match /daily_goals/{goalId} {
+      allow create: if request.auth != null
+        && request.resource.data.userId == request.auth.uid;
+      allow read, update, delete: if request.auth != null
+        && resource.data.userId == request.auth.uid;
+    }
+
+    // ─── Deny everything else ───
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

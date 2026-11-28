@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { CurrentAQIResponse, HourlyAQIItem } from '../../types/aqi';
 import { HourlyAqiMeter } from './HourlyAqiMeter';
 import { Info, MapPin } from 'lucide-react';
@@ -8,6 +9,8 @@ interface AqiWidgetProps {
 }
 
 export function AqiWidget({ currentAqi, hourlyHours }: AqiWidgetProps) {
+  const [mountTime] = useState(() => Date.now());
+
   if (!currentAqi) {
     return (
       <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs text-center text-slate-500">
@@ -57,6 +60,13 @@ export function AqiWidget({ currentAqi, hourlyHours }: AqiWidgetProps) {
 
   const theme = getCategoryTheme(currentAqi.category);
 
+  const isStale = (() => {
+    if (!currentAqi.timestamp) return false;
+    const parsed = new Date(currentAqi.timestamp).getTime();
+    if (Number.isNaN(parsed)) return false;
+    return mountTime - parsed > 2 * 60 * 60 * 1000;
+  })();
+
   return (
     <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs flex flex-col gap-5">
       {/* Top Meta Line: Title + Measured Badge */}
@@ -72,6 +82,15 @@ export function AqiWidget({ currentAqi, hourlyHours }: AqiWidgetProps) {
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
             Measured
           </span>
+
+          {isStale && (
+            <span
+              className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200"
+              title="Reading is over 2 hours old"
+            >
+              Stale data
+            </span>
+          )}
 
           {/* Meter Band Badge */}
           <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold border ${getBandBadgeClass(currentAqi.band)}`}>

@@ -31,6 +31,7 @@ class CurrentWeatherResponse(BaseModel):
     latitude: float = Field(..., description="Latitude")
     longitude: float = Field(..., description="Longitude")
     current: WeatherCurrent = Field(..., description="Current weather metrics")
+    is_winter: bool = Field(False, description="Whether winter mode is active")
 
 class HourlyWeatherResponse(BaseModel):
     location_name: str = Field(..., description="Location name")

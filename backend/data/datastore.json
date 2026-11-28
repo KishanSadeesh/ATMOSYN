@@ -1,0 +1,515 @@
+{
+  "users": {},
+  "profiles": {
+    "2mgcl4tMBEQyob4x7jZYHZCOXfn1": {
+      "userId": "2mgcl4tMBEQyob4x7jZYHZCOXfn1",
+      "equipment": [
+        "ac"
+      ],
+      "household": [
+        "kids_5_12",
+        "teens",
+        "breathing_issues",
+        "older_adults"
+      ],
+      "updatedAt": "2026-11-28T16:09:37.638263+00:00"
+    }
+  },
+  "advisor_sessions": {
+    "2mgcl4tMBEQyob4x7jZYHZCOXfn1_2026-11-28": {
+      "sessionVersion": 105,
+      "date": "2026-11-28",
+      "weatherSnapshot": null,
+      "processedAnswerEvents": {
+        "evt_1795881623402_64wswr": {
+          "status": "next_question",
+          "question": {
+            "target_field": "duration_minutes",
+            "question_id": "q_followup_visit_hospital_for_an_appointmen_duration",
+            "type": "single",
+            "activity_id": "custom_910315f0",
+            "semantic_key": "visit_hospital_for_an_appointmen_duration",
+            "text": "How long would you like to practise?",
+            "allow_skip": true,
+            "options": [
+              {
+                "label": "15 min",
+                "id": "15",
+                "icon": "clock"
+              },
+              {
+                "label": "30 min",
+                "id": "30",
+                "icon": "clock"
+              },
+              {
+                "label": "45 min",
+                "id": "45",
+                "icon": "clock"
+              },
+              {
+                "label": "60 min",
+                "id": "60",
+                "icon": "clock"
+              }
+            ],
+            "source": "ai"
+          },
+          "followup_count": 1
+        },
+        "evt_1795881666722_zep2xt": {
+          "status": "next_question",
+          "question": {
+            "target_field": "duration_minutes",
+            "question_id": "q_followup_finish_project_duration",
+            "type": "single",
+            "activity_id": "custom_7bc12b19",
+            "semantic_key": "finish_project_duration",
+            "text": "How long would you like to practise?",
+            "allow_skip": true,
+            "options": [
+              {
+                "label": "15 min",
+                "id": "15",
+                "icon": "clock"
+              },
+              {
+                "label": "30 min",
+                "id": "30",
+                "icon": "clock"
+              },
+              {
+                "label": "45 min",
+                "id": "45",
+                "icon": "clock"
+              },
+              {
+                "label": "60 min",
+                "id": "60",
+                "icon": "clock"
+              }
+            ],
+            "source": "ai"
+          },
+          "followup_count": 2
+        }
+      },
+      "updatedAt": "2026-11-28T16:11:43.327129+00:00",
+      "aqiSnapshot": {
+        "band": "Low",
+        "aqi": 70
+      },
+      "state": "completed",
+      "answeredQuestionIds": [
+        "equipment_check",
+        "q_followup_visit_hospital_for_an_appointmen_duration",
+        "household_check"
+      ],
+      "currentQuestionId": "q_followup_2",
+      "generatedQuestions": [
+        {
+          "semantic_key": "visit_hospital_for_an_appointmen_duration",
+          "question_id": "q_followup_visit_hospital_for_an_appointmen_duration",
+          "type": "single",
+          "activity_id": "custom_910315f0",
+          "target_field": "duration_minutes",
+          "text": "How long would you like to practise?",
+          "allow_skip": true,
+          "options": [
+            {
+              "label": "15 min",
+              "id": "15",
+              "icon": "clock"
+            },
+            {
+              "label": "30 min",
+              "id": "30",
+              "icon": "clock"
+            },
+            {
+              "label": "45 min",
+              "id": "45",
+              "icon": "clock"
+            },
+            {
+              "label": "60 min",
+              "id": "60",
+              "icon": "clock"
+            }
+          ],
+          "source": "ai"
+        },
+        {
+          "semantic_key": "finish_project_duration",
+          "question_id": "q_followup_finish_project_duration",
+          "type": "single",
+          "activity_id": "custom_7bc12b19",
+          "target_field": "duration_minutes",
+          "text": "How long would you like to practise?",
+          "allow_skip": true,
+          "options": [
+            {
+              "label": "15 min",
+              "id": "15",
+              "icon": "clock"
+            },
+            {
+              "label": "30 min",
+              "id": "30",
+              "icon": "clock"
+            },
+            {
+              "label": "45 min",
+              "id": "45",
+              "icon": "clock"
+            },
+            {
+              "label": "60 min",
+              "id": "60",
+              "icon": "clock"
+            }
+          ],
+          "source": "ai"
+        }
+      ],
+      "customEntries": [
+        {
+          "original_text": "Visit hospital for an appointment at 12noon",
+          "entry_id": "custom_910315f0",
+          "parsed": {
+            "explicit_date": null,
+            "missing_fields": [
+              "duration"
+            ],
+            "description": "Visit hospital for an appointment",
+            "schedule_type": "flexible",
+            "involves_travel": true,
+            "needs_clarification": true,
+            "explicit_end_time": null,
+            "environment": "unknown",
+            "explicit_start_time": "12:00",
+            "ambiguities": [],
+            "explicit_duration_minutes": null,
+            "explicit_time_window": null,
+            "entry_type": "activity"
+          },
+          "source": "nvidia_ai"
+        },
+        {
+          "original_text": "Finish project at 11 pm",
+          "entry_id": "custom_7bc12b19",
+          "parsed": {
+            "explicit_date": null,
+            "missing_fields": [
+              "duration"
+            ],
+            "description": "Finish project",
+            "schedule_type": "flexible",
+            "involves_travel": false,
+            "needs_clarification": true,
+            "explicit_end_time": null,
+            "environment": "unknown",
+            "explicit_start_time": "23:00",
+            "ambiguities": [],
+            "explicit_duration_minutes": null,
+            "explicit_time_window": null,
+            "entry_type": "activity"
+          },
+          "source": "nvidia_ai"
+        }
+      ],
+      "generatedGoals": [
+        {
+          "duration_minutes": 15,
+          "linked_activity": "Walk / Run",
+          "schedule_type": "flexible",
+          "commute_duration_minutes": null,
+          "schedule_basis": "forecast_optimized",
+          "goal_id": "g_001",
+          "end_time": "05:45",
+          "tips": [
+            "Use AC indoors if needed.",
+            "Monitor breathing symptoms."
+          ],
+          "start_time": "05:30",
+          "place_type": "outdoor_best_hour",
+          "linked_activity_ids": null,
+          "reason": "Low AQI window available before moderate levels rise.",
+          "priority": "high",
+          "title": "Walk run early morning"
+        },
+        {
+          "duration_minutes": 395,
+          "linked_activity": "Work from home",
+          "schedule_type": "fixed",
+          "commute_duration_minutes": null,
+          "schedule_basis": "fixed_commitment",
+          "goal_id": "g_002",
+          "end_time": "11:00",
+          "tips": [
+            "Keep AC running.",
+            "Stay hydrated often."
+          ],
+          "start_time": "05:45",
+          "place_type": "indoor",
+          "linked_activity_ids": null,
+          "reason": "Fixed commitment during morning hours.",
+          "priority": "high",
+          "title": "Work from home session"
+        },
+        {
+          "duration_minutes": 60,
+          "linked_activity": "Visit hospital for an appointment at 12noon",
+          "schedule_type": "fixed",
+          "commute_duration_minutes": null,
+          "schedule_basis": "fixed_commitment",
+          "goal_id": "g_003",
+          "end_time": "12:00",
+          "tips": [
+            "Wear a mask.",
+            "Check local advisories."
+          ],
+          "start_time": "12:30",
+          "place_type": "outdoor_essential",
+          "linked_activity_ids": null,
+          "reason": "Essential travel time before fixed appointment.",
+          "priority": "high",
+          "title": "Hospital appointment travel"
+        },
+        {
+          "duration_minutes": 45,
+          "linked_activity": "Visit hospital for an appointment at 12noon",
+          "schedule_type": "fixed",
+          "commute_duration_minutes": null,
+          "schedule_basis": "fixed_commitment",
+          "goal_id": "g_004",
+          "end_time": "12:45",
+          "tips": [
+            "Use AC indoors.",
+            "Monitor breathing symptoms."
+          ],
+          "start_time": "13:40",
+          "place_type": "outdoor_essential",
+          "linked_activity_ids": null,
+          "reason": "Fixed appointment duration at the hospital.",
+          "priority": "high",
+          "title": "Hospital appointment visit"
+        },
+        {
+          "duration_minutes": 120,
+          "linked_activity": "Finish project at 11 pm",
+          "schedule_type": "flexible",
+          "commute_duration_minutes": null,
+          "schedule_basis": "forecast_optimized",
+          "goal_id": "g_005",
+          "end_time": "22:00",
+          "tips": [
+            "Use AC indoors.",
+            "Monitor breathing symptoms."
+          ],
+          "start_time": "20:00",
+          "place_type": "indoor",
+          "linked_activity_ids": null,
+          "reason": "Low AQI window available in the evening.",
+          "priority": "medium",
+          "title": "Finish project late night"
+        }
+      ],
+      "currentGoalIndex": 4,
+      "askedQuestionIds": [
+        "q_followup_visit_hospital_for_an_appointmen_duration",
+        "q_followup_finish_project_duration"
+      ],
+      "currentStep": "completed",
+      "askedQuestionKeys": [
+        "visit_hospital_for_an_appointmen_duration",
+        "finish_project_duration"
+      ],
+      "planningConstraints": [],
+      "followupCount": 2,
+      "goalDecisions": {
+        "g_004": "skipped",
+        "g_002": "added",
+        "g_003": "added",
+        "g_001": "added",
+        "g_005": "added"
+      },
+      "userId": "2mgcl4tMBEQyob4x7jZYHZCOXfn1",
+      "selectedActivities": [
+        "Walk / Run",
+        "Outdoor shopping",
+        "Work from home",
+        "Visit hospital for an appointment at 12noon",
+        "Finish project at 11 pm"
+      ],
+      "currentActivityIndex": 0,
+      "skippedQuestionIds": [
+        "q_followup_finish_project_duration"
+      ],
+      "sessionId": "session_1795881406_tupcxf",
+      "activityDetails": {
+        "Outdoor shopping": {
+          "repeat_weekdays": false,
+          "duration": "90 min",
+          "schedule_type": "flexible",
+          "commute_duration_minutes": 0,
+          "when": "Evening",
+          "is_all_day": false,
+          "can_move": "Flexible",
+          "duration_minutes": 90,
+          "preferred_window": {
+            "end": "20:00",
+            "start": "16:30"
+          },
+          "not_sure_timing": false
+        },
+        "Finish project at 11 pm": {
+          "schedule_type": "flexible",
+          "duration": "2 hours",
+          "repeat_weekdays": false,
+          "commute_duration_minutes": 0,
+          "when": "Night",
+          "is_all_day": false,
+          "can_move": "Flexible",
+          "duration_minutes": 120,
+          "preferred_window": {
+            "end": "22:00",
+            "start": "20:00"
+          },
+          "not_sure_timing": false
+        },
+        "Visit hospital for an appointment at 12noon": {
+          "repeat_weekdays": false,
+          "duration": "Unknown",
+          "duration_minutes": 1439,
+          "commute_duration_minutes": 60,
+          "when": "12:00",
+          "is_all_day": false,
+          "end_time": "23:59",
+          "can_move": "Fixed",
+          "start_time": "12:00",
+          "schedule_type": "fixed",
+          "not_sure_timing": false
+        },
+        "Work from home": {
+          "schedule_type": "fixed",
+          "duration": "All day",
+          "repeat_weekdays": false,
+          "commute_duration_minutes": 0,
+          "when": "All day",
+          "is_all_day": true,
+          "can_move": "Fixed",
+          "end_time": "23:59",
+          "start_time": "00:00",
+          "duration_minutes": 1439,
+          "not_sure_timing": false
+        },
+        "Walk / Run": {
+          "schedule_type": "flexible",
+          "duration": "15 min",
+          "repeat_weekdays": false,
+          "commute_duration_minutes": 0,
+          "when": "Early morning",
+          "is_all_day": false,
+          "can_move": "Flexible",
+          "duration_minutes": 15,
+          "preferred_window": {
+            "end": "08:30",
+            "start": "05:30"
+          },
+          "not_sure_timing": false
+        }
+      },
+      "answers": {
+        "equipment_check": [
+          "ac"
+        ],
+        "q_followup_visit_hospital_for_an_appointmen_duration": "45",
+        "household_check": [
+          "kids_5_12",
+          "teens",
+          "breathing_issues",
+          "older_adults"
+        ]
+      }
+    }
+  },
+  "daily_goals": {
+    "g_001": {
+      "goalId": "g_001",
+      "sessionId": "session_1795881406_tupcxf",
+      "userId": "2mgcl4tMBEQyob4x7jZYHZCOXfn1",
+      "date": "2026-11-28",
+      "title": "Walk run early morning",
+      "startTime": "05:30",
+      "durationMinutes": 15,
+      "placeType": "outdoor_best_hour",
+      "linkedActivity": "Walk / Run",
+      "reason": "Low AQI window available before moderate levels rise.",
+      "tips": [
+        "Use AC indoors if needed.",
+        "Monitor breathing symptoms."
+      ],
+      "priority": "high",
+      "status": "added",
+      "updatedAt": "2026-11-28T16:10:01.755157+00:00"
+    },
+    "g_002": {
+      "goalId": "g_002",
+      "sessionId": "session_1795881406_tupcxf",
+      "userId": "2mgcl4tMBEQyob4x7jZYHZCOXfn1",
+      "date": "2026-11-28",
+      "title": "Work from home session",
+      "startTime": "05:45",
+      "durationMinutes": 395,
+      "placeType": "indoor",
+      "linkedActivity": "Work from home",
+      "reason": "Fixed commitment during morning hours.",
+      "tips": [
+        "Keep AC running.",
+        "Stay hydrated often."
+      ],
+      "priority": "high",
+      "status": "added",
+      "updatedAt": "2026-11-28T16:10:13.279475+00:00"
+    },
+    "g_003": {
+      "goalId": "g_003",
+      "sessionId": "session_1795881406_tupcxf",
+      "userId": "2mgcl4tMBEQyob4x7jZYHZCOXfn1",
+      "date": "2026-11-28",
+      "title": "Hospital appointment travel",
+      "startTime": "12:30",
+      "durationMinutes": 60,
+      "placeType": "outdoor_essential",
+      "linkedActivity": "Visit hospital for an appointment at 12noon",
+      "reason": "Essential travel time before fixed appointment.",
+      "tips": [
+        "Wear a mask.",
+        "Check local advisories."
+      ],
+      "priority": "high",
+      "status": "added",
+      "updatedAt": "2026-11-28T16:10:33.870328+00:00"
+    },
+    "g_005": {
+      "goalId": "g_005",
+      "sessionId": "session_1795881406_tupcxf",
+      "userId": "2mgcl4tMBEQyob4x7jZYHZCOXfn1",
+      "date": "2026-11-28",
+      "title": "Finish project late night",
+      "startTime": "20:00",
+      "durationMinutes": 120,
+      "placeType": "indoor",
+      "linkedActivity": "Finish project at 11 pm",
+      "reason": "Low AQI window available in the evening.",
+      "tips": [
+        "Use AC indoors.",
+        "Monitor breathing symptoms."
+      ],
+      "priority": "medium",
+      "status": "added",
+      "updatedAt": "2026-11-28T16:10:59.668264+00:00"
+    }
+  }
+}

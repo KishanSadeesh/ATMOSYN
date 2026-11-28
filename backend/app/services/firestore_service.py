@@ -1,27 +1,30 @@
+"""
+Firestore persistence service for Urban Air Guardian.
+
+Collections (from decisions.md):
+  - users        — userId, createdAt, preferredLocation
+  - profiles     — userId, household, equipment
+  - advisor_sessions — sessionId, userId, date, state, currentStep, answers, etc.
+  - daily_goals  — goalId, sessionId, userId, date, title, startTime, etc.
+
+Falls back to local JSON file when Firebase is not configured (dev mode).
+"""
 import os
 import json
+import logging
 from pathlib import Path
 from typing import Dict, Any, List, Optional
-from datetime import datetime, timezone
-from app.core.config import settings
+from datetime import datetime, timezone, date
+
+logger = logging.getLogger(__name__)
+
 
 class FirestoreService:
-    """
-    Manages persistence in Firestore Cloud Database matching collection schemas:
-    - users
-    - households
-    - activity_preferences
-    - daily_routines
-    - routine_task_status
-    
-    Includes resilient local storage persistence for reliable development & offline testing.
-    """
-
     def __init__(self):
         self.db = None
         self._init_firebase()
-        
-        # Local JSON persistence directory for development/fallback
+
+        # Local JSON persistence for development / offline fallback
         self.data_dir = Path("backend/data")
         self.data_dir.mkdir(parents=True, exist_ok=True)
         self.store_file = self.data_dir / "datastore.json"
@@ -29,111 +32,191 @@ class FirestoreService:
 
     def _init_firebase(self):
         try:
-            import firebase_admin
-            from firebase_admin import credentials, firestore
+            from firebase_admin import firestore
+            from app.core.firebase import ensure_firebase_initialized
 
-            if not firebase_admin._apps:
-                cred_path = settings.FIREBASE_SERVICE_ACCOUNT_PATH
-                if cred_path and os.path.exists(cred_path):
-                    cred = credentials.Certificate(cred_path)
-                    firebase_admin.initialize_app(cred)
-                    self.db = firestore.client()
-                    print("[FirestoreService] Connected to Cloud Firestore via Service Account Certificate")
-                elif settings.FIREBASE_PROJECT_ID:
-                    firebase_admin.initialize_app(options={'projectId': settings.FIREBASE_PROJECT_ID})
-                    self.db = firestore.client()
-                    print(f"[FirestoreService] Initialized Firebase with Project ID: {settings.FIREBASE_PROJECT_ID}")
+            if ensure_firebase_initialized():
+                self.db = firestore.client()
+                logger.info("[Firestore] Connected to Cloud Firestore")
+            else:
+                self.db = None
         except Exception as e:
-            print(f"[FirestoreService] Cloud Firestore not mounted, using persistent local store: {e}")
+            logger.warning(f"[Firestore] Cloud Firestore unavailable, using local store: {e}")
             self.db = None
 
     def _load_local_data(self):
+        default = {
+            "users": {},
+            "profiles": {},
+            "advisor_sessions": {},
+            "daily_goals": {},
+        }
         if self.store_file.exists():
             try:
                 with open(self.store_file, "r", encoding="utf-8") as f:
-                    self._local_data = json.load(f)
+                    self._local = json.load(f)
+                # Ensure all keys exist
+                for k in default:
+                    self._local.setdefault(k, {})
             except Exception:
-                self._local_data = {"users": {}, "households": {}, "daily_routines": {}, "routine_task_status": {}}
+                self._local = default
         else:
-            self._local_data = {"users": {}, "households": {}, "daily_routines": {}, "routine_task_status": {}}
+            self._local = default
 
-    def _save_local_data(self):
+    def _save_local(self):
         try:
             with open(self.store_file, "w", encoding="utf-8") as f:
-                json.dump(self._local_data, f, indent=2)
+                json.dump(self._local, f, indent=2, default=str)
         except Exception as e:
-            print(f"[FirestoreService] Error saving local store: {e}")
+            logger.error(f"[Firestore] Error saving local store: {e}")
 
-    # Users Collection
+    # ───────── Users ─────────
+
     async def get_user(self, user_id: str) -> Optional[Dict[str, Any]]:
         if self.db:
             doc = self.db.collection("users").document(user_id).get()
             return doc.to_dict() if doc.exists else None
-        return self._local_data.get("users", {}).get(user_id)
+        return self._local.get("users", {}).get(user_id)
 
     async def save_user(self, user_id: str, data: Dict[str, Any]) -> Dict[str, Any]:
+        data["userId"] = user_id
+        if "createdAt" not in data:
+            data["createdAt"] = datetime.now(timezone.utc).isoformat()
         if self.db:
             self.db.collection("users").document(user_id).set(data, merge=True)
-        self._local_data.setdefault("users", {})[user_id] = data
-        self._save_local_data()
+        self._local.setdefault("users", {})[user_id] = data
+        self._save_local()
         return data
 
-    # Households Collection
-    async def get_household(self, user_id: str) -> Optional[Dict[str, Any]]:
-        if self.db:
-            doc = self.db.collection("households").document(user_id).get()
-            return doc.to_dict() if doc.exists else None
-        return self._local_data.get("households", {}).get(user_id)
+    # ───────── Profiles ─────────
 
-    async def save_household(self, user_id: str, data: Dict[str, Any]) -> Dict[str, Any]:
+    async def get_profile(self, user_id: str) -> Optional[Dict[str, Any]]:
         if self.db:
-            self.db.collection("households").document(user_id).set(data, merge=True)
-        self._local_data.setdefault("households", {})[user_id] = data
-        self._save_local_data()
+            doc = self.db.collection("profiles").document(user_id).get()
+            return doc.to_dict() if doc.exists else None
+        return self._local.get("profiles", {}).get(user_id)
+
+    async def save_profile(self, user_id: str, data: Dict[str, Any]) -> Dict[str, Any]:
+        data["userId"] = user_id
+        data["updatedAt"] = datetime.now(timezone.utc).isoformat()
+        if self.db:
+            self.db.collection("profiles").document(user_id).set(data, merge=True)
+        self._local.setdefault("profiles", {})[user_id] = data
+        self._save_local()
         return data
 
-    # Daily Routines Collection
-    async def save_routine(self, routine_id: str, routine_data: Dict[str, Any]) -> Dict[str, Any]:
-        if self.db:
-            self.db.collection("daily_routines").document(routine_id).set(routine_data)
-        self._local_data.setdefault("daily_routines", {})[routine_id] = routine_data
-        self._save_local_data()
-        return routine_data
+    # ───────── Advisor Sessions ─────────
 
-    async def get_routine(self, routine_id: str) -> Optional[Dict[str, Any]]:
+    def _session_key(self, user_id: str, date_str: str) -> str:
+        return f"{user_id}_{date_str}"
+
+    async def get_advisor_session(self, user_id: str, date_str: str) -> Optional[Dict[str, Any]]:
+        key = self._session_key(user_id, date_str)
         if self.db:
-            doc = self.db.collection("daily_routines").document(routine_id).get()
+            doc = self.db.collection("advisor_sessions").document(key).get()
             return doc.to_dict() if doc.exists else None
-        return self._local_data.get("daily_routines", {}).get(routine_id)
+        return self._local.get("advisor_sessions", {}).get(key)
 
-    async def list_routines(self, limit: int = 20) -> List[Dict[str, Any]]:
+    async def save_advisor_session(self, user_id: str, date_str: str, data: Dict[str, Any]) -> Dict[str, Any]:
+        key = self._session_key(user_id, date_str)
+        data["userId"] = user_id
+        data["date"] = date_str
+        data["updatedAt"] = datetime.now(timezone.utc).isoformat()
         if self.db:
-            docs = self.db.collection("daily_routines").order_by("generated_at", direction="DESCENDING").limit(limit).stream()
-            return [d.to_dict() for d in docs]
-        routines = list(self._local_data.get("daily_routines", {}).values())
-        return routines[:limit]
+            self.db.collection("advisor_sessions").document(key).set(data, merge=True)
+        self._local.setdefault("advisor_sessions", {})[key] = data
+        self._save_local()
+        return data
 
-    # Routine Task Status Collection
-    async def update_task_status(self, routine_id: str, task_id: str, is_completed: bool) -> bool:
-        status_key = f"{routine_id}_{task_id}"
-        status_data = {
-            "routine_id": routine_id,
-            "task_id": task_id,
-            "is_completed": is_completed,
-            "updated_at": datetime.now(timezone.utc).isoformat()
-        }
+    async def delete_advisor_session(self, user_id: str, date_str: str) -> bool:
+        key = self._session_key(user_id, date_str)
         if self.db:
-            self.db.collection("routine_task_status").document(status_key).set(status_data)
-        
-        # Also update local routine object
-        self._local_data.setdefault("routine_task_status", {})[status_key] = status_data
-        if routine_id in self._local_data.get("daily_routines", {}):
-            tasks = self._local_data["daily_routines"][routine_id].get("tasks", [])
-            for t in tasks:
-                if t.get("task_id") == task_id:
-                    t["is_completed"] = is_completed
-                    break
-        self._save_local_data()
+            self.db.collection("advisor_sessions").document(key).delete()
+        self._local.get("advisor_sessions", {}).pop(key, None)
+        self._save_local()
         return True
+
+    # ───────── Daily Goals ─────────
+
+    async def save_daily_goal(self, goal_data: Dict[str, Any]) -> Dict[str, Any]:
+        goal_id = goal_data["goalId"]
+        goal_data["updatedAt"] = datetime.now(timezone.utc).isoformat()
+        if self.db:
+            self.db.collection("daily_goals").document(goal_id).set(goal_data, merge=True)
+        self._local.setdefault("daily_goals", {})[goal_id] = goal_data
+        self._save_local()
+        return goal_data
+
+    async def get_daily_goals(self, user_id: str, date_str: str) -> List[Dict[str, Any]]:
+        if self.db:
+            docs = (
+                self.db.collection("daily_goals")
+                .where("userId", "==", user_id)
+                .where("date", "==", date_str)
+                .stream()
+            )
+            goals = [d.to_dict() for d in docs]
+        else:
+            goals = [
+                g for g in self._local.get("daily_goals", {}).values()
+                if g.get("userId") == user_id and g.get("date") == date_str
+            ]
+        return sorted(goals, key=lambda g: g.get("startTime", "00:00"))
+
+    async def get_goal(self, goal_id: str) -> Optional[Dict[str, Any]]:
+        if self.db:
+            doc = self.db.collection("daily_goals").document(goal_id).get()
+            return doc.to_dict() if doc.exists else None
+        return self._local.get("daily_goals", {}).get(goal_id)
+
+    async def update_goal_status(self, goal_id: str, status: str, completed_at: Optional[str] = None) -> Optional[Dict[str, Any]]:
+        goal = await self.get_goal(goal_id)
+        if not goal:
+            return None
+        goal["status"] = status
+        if completed_at:
+            goal["completedAt"] = completed_at
+        elif status == "done":
+            goal["completedAt"] = datetime.now(timezone.utc).isoformat()
+        else:
+            goal.pop("completedAt", None)
+        return await self.save_daily_goal(goal)
+
+    async def delete_goals_for_session(self, user_id: str, date_str: str, session_id: str) -> int:
+        """Delete goals from a specific session (for Start Over). Returns count deleted."""
+        goals = await self.get_daily_goals(user_id, date_str)
+        count = 0
+        for g in goals:
+            if g.get("sessionId") == session_id:
+                gid = g["goalId"]
+                if self.db:
+                    self.db.collection("daily_goals").document(gid).delete()
+                self._local.get("daily_goals", {}).pop(gid, None)
+                count += 1
+        if count:
+            self._save_local()
+        return count
+
+    # ───────── Goal History (for personalization) ─────────
+
+    async def get_goal_history(self, user_id: str, limit: int = 50) -> List[Dict[str, Any]]:
+        """Get recent goal history for personalization (past Add/Skip/Done)."""
+        if self.db:
+            docs = (
+                self.db.collection("daily_goals")
+                .where("userId", "==", user_id)
+                .limit(limit)
+                .stream()
+            )
+            goals = [d.to_dict() for d in docs]
+            goals.sort(key=lambda g: g.get("date", ""), reverse=True)
+            return goals[:limit]
+        all_goals = [
+            g for g in self._local.get("daily_goals", {}).values()
+            if g.get("userId") == user_id
+        ]
+        all_goals.sort(key=lambda g: g.get("date", ""), reverse=True)
+        return all_goals[:limit]
+
 
 firestore_service = FirestoreService()

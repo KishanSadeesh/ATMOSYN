@@ -30,6 +30,7 @@ export interface CurrentWeatherResponse {
   latitude: number;
   longitude: number;
   current: WeatherCurrent;
+  is_winter?: boolean;
 }
 
 export interface HourlyWeatherResponse {

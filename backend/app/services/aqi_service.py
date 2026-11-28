@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from typing import Optional, Dict, Any, Tuple, List
 from fastapi import HTTPException
 from app.core.config import settings
+from app.core.cache import TTLCache
 from app.schemas.aqi import CurrentAQIResponse, HourlyAQIItem, HourlyAQIResponse
 
 def get_indian_aqi_category(aqi: int) -> str:
@@ -160,6 +161,10 @@ class AQIService:
     CPCB_OGD_URL = "https://api.data.gov.in/resource/3b0139f1-b767-4d92-9a4f-c42fb568ec34"
     OPENAQ_URL = "https://api.openaq.org/v3/locations"
 
+    def __init__(self):
+        self._current_cache = TTLCache(ttl_seconds=settings.CACHE_TTL_SECONDS)
+        self._hourly_cache = TTLCache(ttl_seconds=settings.CACHE_TTL_SECONDS)
+
     async def get_current_aqi(
         self, lat: float, lon: float, city: Optional[str] = None
     ) -> CurrentAQIResponse:
@@ -169,20 +174,26 @@ class AQIService:
         2. OpenAQ v3 (if OPENAQ_API_KEY is configured)
         3. Open-Meteo real-time atmospheric observation (converted to Indian NAQI)
         """
+        cache_key = f"curr:{round(lat, 2)}:{round(lon, 2)}:{(city or '').lower().strip()}"
+        cached = self._current_cache.get(cache_key)
+        if cached is not None:
+            return cached
+
+        result: Optional[CurrentAQIResponse] = None
         # 1. Try CPCB if API key is configured
         if settings.DATA_GOV_IN_API_KEY and city:
-            cpcb_res = await self._fetch_cpcb(city, lat, lon)
-            if cpcb_res:
-                return cpcb_res
+            result = await self._fetch_cpcb(city, lat, lon)
 
         # 2. Try OpenAQ if API key is configured
-        if settings.OPENAQ_API_KEY:
-            openaq_res = await self._fetch_openaq(lat, lon, city)
-            if openaq_res:
-                return openaq_res
+        if result is None and settings.OPENAQ_API_KEY:
+            result = await self._fetch_openaq(lat, lon, city)
 
         # 3. Open-Meteo current air quality (available globally with no key required)
-        return await self._fetch_open_meteo_current(lat, lon, city)
+        if result is None:
+            result = await self._fetch_open_meteo_current(lat, lon, city)
+
+        self._current_cache.set(cache_key, result)
+        return result
 
     async def get_hourly_aqi(
         self, lat: float, lon: float, location_name: str = "Selected Location"
@@ -192,6 +203,10 @@ class AQIService:
         converts each hour to the Indian National AQI standard,
         and assigns meter band (Low, Moderate, High) and kind: 'forecast'.
         """
+        cache_key = f"hourly:{round(lat, 2)}:{round(lon, 2)}"
+        cached = self._hourly_cache.get(cache_key)
+        if cached is not None:
+            return cached
         params = {
             "latitude": lat,
             "longitude": lon,
@@ -258,7 +273,7 @@ class AQIService:
                     )
                 )
 
-            return HourlyAQIResponse(
+            result = HourlyAQIResponse(
                 location_name=location_name,
                 latitude=lat,
                 longitude=lon,
@@ -267,6 +282,8 @@ class AQIService:
                 source="Open-Meteo Air Quality API",
                 hours=hours
             )
+            self._hourly_cache.set(cache_key, result)
+            return result
         except HTTPException:
             raise
         except Exception as e:
@@ -281,83 +298,142 @@ class AQIService:
                 "api-key": settings.DATA_GOV_IN_API_KEY,
                 "format": "json",
                 "filters[city]": city,
-                "limit": 5
+                "limit": 50
             }
-            async with httpx.AsyncClient(timeout=8.0) as client:
+            async with httpx.AsyncClient(timeout=4.0) as client:
                 res = await client.get(self.CPCB_OGD_URL, params=params)
-                if res.status_code == 200:
-                    records = res.json().get("records", [])
-                    if records:
-                        rec = records[0]
-                        aqi_val = int(rec.get("pollutant_avg") or rec.get("avg_value") or 150)
-                        station = rec.get("station") or f"{city} CPCB Station"
-                        timestamp = rec.get("last_update") or datetime.now(timezone.utc).isoformat()
-                        cat = get_indian_aqi_category(aqi_val)
-                        band = get_meter_band(aqi_val)
-                        return CurrentAQIResponse(
-                            aqi=aqi_val,
-                            category=cat,
-                            band=band,
-                            standard="Indian NAQI",
-                            station=station,
-                            city=city,
-                            latitude=lat,
-                            longitude=lon,
-                            timestamp=timestamp,
-                            kind="measured",
-                            source="CPCB / data.gov.in",
-                            units="ug/m3",
-                            dominant_pollutant=rec.get("pollutant_id", "PM2.5"),
-                            pollutants={
-                                "pm25": float(rec.get("pm25", 0)) if "pm25" in rec else None,
-                                "pm10": float(rec.get("pm10", 0)) if "pm10" in rec else None,
-                            }
-                        )
+                if res.status_code != 200:
+                    return None
+                records = res.json().get("records", [])
+                if not records:
+                    return None
+
+                # data.gov.in returns one row per pollutant per station; group by first valid station
+                pollutant_map = {
+                    "PM2.5": "pm25",
+                    "PM10": "pm10",
+                    "NO2": "no2",
+                    "SO2": "so2",
+                    "CO": "co",
+                    "OZONE": "o3",
+                    "O3": "o3",
+                }
+                station_name = records[0].get("station") or f"{city} CPCB Station"
+                timestamp = records[0].get("last_update") or datetime.now(timezone.utc).isoformat()
+                pollutants: Dict[str, Optional[float]] = {}
+
+                for rec in records:
+                    if rec.get("station") != station_name:
+                        continue
+                    pid = str(rec.get("pollutant_id", "")).upper().strip()
+                    mapped_key = pollutant_map.get(pid)
+                    raw_val = rec.get("pollutant_avg") or rec.get("avg_value")
+                    if mapped_key and raw_val is not None and str(raw_val).upper() != "NA":
+                        try:
+                            pollutants[mapped_key] = float(raw_val)
+                        except (ValueError, TypeError):
+                            pass
+
+                if not pollutants:
+                    return None
+
+                aqi_val, dominant = calculate_indian_naqi(pollutants)
+                if aqi_val == 0 and dominant == "Unavailable":
+                    return None
+
+                return CurrentAQIResponse(
+                    aqi=aqi_val,
+                    category=get_indian_aqi_category(aqi_val),
+                    band=get_meter_band(aqi_val),
+                    standard="Indian NAQI",
+                    station=station_name,
+                    city=city,
+                    latitude=lat,
+                    longitude=lon,
+                    timestamp=timestamp,
+                    kind="measured",
+                    source="CPCB / data.gov.in",
+                    units="ug/m3",
+                    dominant_pollutant=dominant,
+                    pollutants=pollutants,
+                )
         except Exception:
             return None
-        return None
 
     async def _fetch_openaq(self, lat: float, lon: float, city: Optional[str]) -> Optional[CurrentAQIResponse]:
         try:
             headers = {"X-API-Key": settings.OPENAQ_API_KEY}
             params = {
                 "coordinates": f"{lat},{lon}",
-                "radius": 35000,
-                "limit": 1
+                "radius": 25000,
+                "limit": 5
             }
             async with httpx.AsyncClient(timeout=8.0, headers=headers) as client:
                 res = await client.get(self.OPENAQ_URL, params=params)
-                if res.status_code == 200:
-                    data = res.json().get("results", [])
-                    if data:
-                        station_data = data[0]
-                        station_name = station_data.get("name", f"{city or 'Regional'} Station")
-                        sensors = station_data.get("sensors", [])
-                        pollutants: Dict[str, Optional[float]] = {}
-                        for s in sensors:
-                            param = s.get("parameter", {}).get("name", "").lower()
-                            val = s.get("latest", {}).get("value")
-                            if param in ["pm25", "pm10", "no2", "so2", "co", "o3"] and val is not None:
-                                pollutants[param] = float(val)
+                if res.status_code != 200:
+                    return None
 
-                        if pollutants:
-                            aqi_val, dominant = calculate_indian_naqi(pollutants)
-                            return CurrentAQIResponse(
-                                aqi=aqi_val,
-                                category=get_indian_aqi_category(aqi_val),
-                                band=get_meter_band(aqi_val),
-                                standard="Indian NAQI",
-                                station=station_name,
-                                city=city,
-                                latitude=lat,
-                                longitude=lon,
-                                timestamp=datetime.now(timezone.utc).isoformat(),
-                                kind="measured",
-                                source="OpenAQ v3",
-                                units="ug/m3",
-                                dominant_pollutant=dominant,
-                                pollutants=pollutants
-                            )
+                locations = res.json().get("results", [])
+                for station_data in locations:
+                    loc_id = station_data.get("id")
+                    if not loc_id:
+                        continue
+
+                    station_name = station_data.get("name") or f"{city or 'Regional'} Station"
+                    sensor_map: Dict[int, str] = {}
+                    for s in station_data.get("sensors", []):
+                        sid = s.get("id")
+                        pname = (s.get("parameter") or {}).get("name", "").lower()
+                        if sid and pname in ["pm25", "pm10", "no2", "so2", "co", "o3"]:
+                            sensor_map[int(sid)] = pname
+
+                    if not sensor_map:
+                        continue
+
+                    latest_res = await client.get(f"{self.OPENAQ_URL}/{loc_id}/latest")
+                    if latest_res.status_code != 200:
+                        continue
+
+                    pollutants: Dict[str, Optional[float]] = {}
+                    latest_timestamp: Optional[str] = None
+                    for item in latest_res.json().get("results", []):
+                        sid = item.get("sensorsId")
+                        val = item.get("value")
+                        if sid in sensor_map and val is not None:
+                            pollutants[sensor_map[sid]] = float(val)
+                            dt = item.get("datetime") or {}
+                            ts = dt.get("utc") or dt.get("local")
+                            if ts and (latest_timestamp is None or ts > latest_timestamp):
+                                latest_timestamp = ts
+
+                    if pollutants:
+                        # Skip decommissioned/stale stations older than 48 hours
+                        if latest_timestamp:
+                            try:
+                                ts_dt = datetime.fromisoformat(latest_timestamp.replace("Z", "+00:00"))
+                                if (datetime.now(timezone.utc) - ts_dt).total_seconds() > 48 * 3600:
+                                    continue
+                            except Exception:
+                                pass
+                        aqi_val, dominant = calculate_indian_naqi(pollutants)
+                        if aqi_val == 0 and dominant == "Unavailable":
+                            continue
+                        return CurrentAQIResponse(
+                            aqi=aqi_val,
+                            category=get_indian_aqi_category(aqi_val),
+                            band=get_meter_band(aqi_val),
+                            standard="Indian NAQI",
+                            station=station_name,
+                            city=city,
+                            latitude=lat,
+                            longitude=lon,
+                            timestamp=latest_timestamp or datetime.now(timezone.utc).isoformat(),
+                            kind="measured",
+                            source="OpenAQ v3",
+                            units="ug/m3",
+                            dominant_pollutant=dominant,
+                            pollutants=pollutants
+                        )
         except Exception:
             return None
         return None

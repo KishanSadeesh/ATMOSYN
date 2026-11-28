@@ -1,11 +1,29 @@
 {
   "users": {
     "usr_default_01": {
-      "user_id": "usr_default_01",
-      "name": "Kishan S",
+      "createdAt": "2026-11-28T14:07:43.789311+00:00",
+      "userId": "usr_default_01",
+      "created_at": "2026-11-28T14:07:43.789311+00:00",
       "email": "user@urbanairguardian.local",
       "preferred_location": "Bandra, Mumbai",
-      "created_at": "2026-11-27T06:51:37.844918+00:00"
+      "user_id": "usr_default_01",
+      "name": "Kishan S"
+    },
+    "2mgcl4tMBEQyob4x7jZYHZCOXfn1": {
+      "userId": "2mgcl4tMBEQyob4x7jZYHZCOXfn1",
+      "createdAt": "2026-11-28T13:23:25.950208+00:00"
+    },
+    "test_part5_7_user": {
+      "userId": "test_part5_7_user",
+      "createdAt": "2026-11-28T14:21:34.940128+00:00"
+    },
+    "test_part8_user": {
+      "userId": "test_part8_user",
+      "createdAt": "2026-11-28T14:39:54.954025+00:00"
+    },
+    "test_part11_user": {
+      "userId": "test_part11_user",
+      "createdAt": "2026-11-28T14:42:22.799897+00:00"
     }
   },
   "households": {
@@ -214,6 +232,494 @@
       "task_id": "task_001",
       "is_completed": true,
       "updated_at": "2026-11-27T06:51:45.050370+00:00"
+    }
+  },
+  "profiles": {
+    "2mgcl4tMBEQyob4x7jZYHZCOXfn1": {
+      "household": [
+        "kids_5_12",
+        "teens",
+        "breathing_issues",
+        "older_adults"
+      ],
+      "equipment": [
+        "ac"
+      ],
+      "userId": "2mgcl4tMBEQyob4x7jZYHZCOXfn1",
+      "updatedAt": "2026-11-28T13:25:21.742339+00:00"
+    }
+  },
+  "advisor_sessions": {
+    "2mgcl4tMBEQyob4x7jZYHZCOXfn1_2026-11-28": {
+      "updatedAt": "2026-11-28T13:54:12.043073+00:00",
+      "weatherSnapshot": null,
+      "aqiSnapshot": {
+        "band": "Low",
+        "aqi": 45
+      },
+      "state": "completed",
+      "generatedQuestions": [
+        {
+          "text": "Indoor workout okay?",
+          "question_id": "q_followup_1",
+          "allow_skip": true,
+          "type": "single",
+          "options": [
+            {
+              "label": "Yes",
+              "id": "yes",
+              "icon": "check"
+            },
+            {
+              "label": "No",
+              "id": "no",
+              "icon": "x"
+            },
+            {
+              "label": "Maybe",
+              "id": "maybe",
+              "icon": "help-circle"
+            }
+          ],
+          "source": "ai"
+        },
+        {
+          "text": "Indoor workout okay?",
+          "question_id": "q_followup_indoor_workout",
+          "allow_skip": true,
+          "type": "single",
+          "options": [
+            {
+              "label": "Yes",
+              "id": "yes",
+              "icon": "check"
+            },
+            {
+              "label": "No",
+              "id": "no",
+              "icon": "x"
+            },
+            {
+              "label": "Maybe",
+              "id": "maybe",
+              "icon": "help-circle"
+            }
+          ],
+          "source": "ai"
+        }
+      ],
+      "currentGoalIndex": 2,
+      "generatedGoals": [
+        {
+          "duration_minutes": 30,
+          "title": "Indoor workout session",
+          "priority": "high",
+          "reason": "Outdoor AQI is Low until 10:00 AM.",
+          "place_type": "indoor",
+          "goal_id": "g_001",
+          "tips": [
+            "Use AC for comfort.",
+            "Monitor breathing."
+          ],
+          "start_time": "07:10",
+          "linked_activity": "Run"
+        },
+        {
+          "duration_minutes": 180,
+          "title": "School and office time",
+          "priority": "high",
+          "reason": "Essential trips require precautions during Moderate AQI.",
+          "place_type": "outdoor_essential",
+          "goal_id": "g_002",
+          "tips": [
+            "Wear N95 mask.",
+            "Choose shortest route."
+          ],
+          "start_time": "08:00",
+          "linked_activity": "School / College"
+        },
+        {
+          "duration_minutes": 15,
+          "title": "Morning cycling activity",
+          "priority": "medium",
+          "reason": "AQI is Moderate until 17:00; use best low-risk window.",
+          "place_type": "outdoor_best_hour",
+          "goal_id": "g_003",
+          "tips": [
+            "Keep duration short.",
+            "Check local alerts."
+          ],
+          "start_time": "11:10",
+          "linked_activity": "Cycling"
+        }
+      ],
+      "currentStep": "goal_review",
+      "followupCount": 2,
+      "goalDecisions": {
+        "g_002": "added",
+        "g_003": "added",
+        "g_001": "added"
+      },
+      "userId": "2mgcl4tMBEQyob4x7jZYHZCOXfn1",
+      "date": "2026-11-28",
+      "currentActivityIndex": 0,
+      "selectedActivities": [
+        "Walk / Run",
+        "Cycling",
+        "School / College",
+        "Office"
+      ],
+      "sessionId": "session_1795872209_9c7dus",
+      "activityDetails": {
+        "Office": {
+          "duration": "2+ hours",
+          "when": "Morning",
+          "can_move": "Fixed"
+        },
+        "Cycling": {
+          "duration": "Under 15 min",
+          "when": "Morning",
+          "can_move": "Flexible"
+        },
+        "School / College": {
+          "duration": "2+ hours",
+          "when": "Morning",
+          "can_move": "Fixed"
+        },
+        "Walk / Run": {
+          "duration": "15\u201330 min",
+          "when": "Early morning",
+          "can_move": "Fixed"
+        }
+      },
+      "answers": {
+        "equipment_check": [
+          "ac"
+        ],
+        "q_followup_1": "yes",
+        "q_followup_indoor_workout": "yes",
+        "extra_note": "skip",
+        "household_check": [
+          "kids_5_12",
+          "teens",
+          "breathing_issues",
+          "older_adults"
+        ]
+      }
+    },
+    "test_part11_user_2026-11-28": {
+      "sessionVersion": 2,
+      "userId": "test_part11_user",
+      "weatherSnapshot": null,
+      "processedAnswerEvents": {
+        "evt_refresh_1": {
+          "status": "next_question",
+          "question": {
+            "question_id": "q_followup_indoor_workout",
+            "semantic_key": "indoor_workout_acceptance",
+            "target_field": "indoor_alternative",
+            "activity_id": null,
+            "text": "Indoor workout okay?",
+            "type": "single",
+            "options": [
+              {
+                "id": "yes",
+                "label": "Yes",
+                "icon": "check"
+              },
+              {
+                "id": "no",
+                "label": "No",
+                "icon": "x"
+              },
+              {
+                "id": "maybe",
+                "label": "Maybe",
+                "icon": "help-circle"
+              }
+            ],
+            "allow_skip": true,
+            "source": "ai"
+          },
+          "followup_count": 1
+        }
+      },
+      "selectedActivities": [
+        "Walk / Run"
+      ],
+      "aqiSnapshot": null,
+      "state": "asking",
+      "answeredQuestionIds": [],
+      "currentQuestionId": "q_followup_indoor_workout",
+      "customEntries": [],
+      "generatedQuestions": [
+        {
+          "question_id": "q_followup_indoor_workout",
+          "semantic_key": "indoor_workout_acceptance",
+          "target_field": "indoor_alternative",
+          "activity_id": null,
+          "text": "Indoor workout okay?",
+          "type": "single",
+          "options": [
+            {
+              "id": "yes",
+              "label": "Yes",
+              "icon": "check"
+            },
+            {
+              "id": "no",
+              "label": "No",
+              "icon": "x"
+            },
+            {
+              "id": "maybe",
+              "label": "Maybe",
+              "icon": "help-circle"
+            }
+          ],
+          "allow_skip": true,
+          "source": "ai"
+        }
+      ],
+      "generatedGoals": [],
+      "currentGoalIndex": 0,
+      "askedQuestionIds": [
+        "q_followup_indoor_workout"
+      ],
+      "currentStep": "adaptive_question",
+      "askedQuestionKeys": [
+        "indoor_workout_acceptance"
+      ],
+      "planningConstraints": [],
+      "followupCount": 1,
+      "goalDecisions": {},
+      "activityDetails": {},
+      "date": "2026-11-28",
+      "currentActivityIndex": 0,
+      "skippedQuestionIds": [],
+      "updatedAt": "2026-11-28T14:46:54.492419+00:00",
+      "sessionId": "session_1795877209_aumldz",
+      "answers": {}
+    },
+    "test_part5_7_user_2026-11-28": {
+      "sessionVersion": 2,
+      "userId": "test_part5_7_user",
+      "weatherSnapshot": null,
+      "processedAnswerEvents": {
+        "evt_same_123": {
+          "status": "next_question",
+          "question": {
+            "question_id": "q_followup_1",
+            "semantic_key": "indoor_workout_acceptance",
+            "target_field": null,
+            "activity_id": null,
+            "text": "Indoor workout okay?",
+            "type": "single",
+            "options": [
+              {
+                "id": "yes",
+                "label": "Yes",
+                "icon": "circle"
+              },
+              {
+                "id": "no",
+                "label": "No",
+                "icon": "circle"
+              }
+            ],
+            "allow_skip": true,
+            "source": "ai"
+          },
+          "followup_count": 1
+        }
+      },
+      "selectedActivities": [
+        "Walk / Run"
+      ],
+      "aqiSnapshot": null,
+      "state": "asking",
+      "answeredQuestionIds": [],
+      "currentQuestionId": "q_followup_1",
+      "customEntries": [],
+      "generatedQuestions": [
+        {
+          "question_id": "q_followup_1",
+          "semantic_key": "indoor_workout_acceptance",
+          "target_field": null,
+          "activity_id": null,
+          "text": "Indoor workout okay?",
+          "type": "single",
+          "options": [
+            {
+              "id": "yes",
+              "label": "Yes",
+              "icon": "circle"
+            },
+            {
+              "id": "no",
+              "label": "No",
+              "icon": "circle"
+            }
+          ],
+          "allow_skip": true,
+          "source": "ai"
+        }
+      ],
+      "generatedGoals": [],
+      "currentGoalIndex": 0,
+      "askedQuestionIds": [
+        "q_followup_1"
+      ],
+      "currentStep": "adaptive_question",
+      "askedQuestionKeys": [
+        "indoor_workout_acceptance"
+      ],
+      "planningConstraints": [],
+      "followupCount": 1,
+      "goalDecisions": {},
+      "activityDetails": {},
+      "date": "2026-11-28",
+      "currentActivityIndex": 0,
+      "skippedQuestionIds": [],
+      "updatedAt": "2026-11-28T14:47:09.621810+00:00",
+      "sessionId": "session_1795877225_tis8c1",
+      "answers": {}
+    },
+    "test_part8_user_2026-11-28": {
+      "sessionVersion": 1,
+      "selectedActivities": [],
+      "weatherSnapshot": null,
+      "processedAnswerEvents": {},
+      "updatedAt": "2026-11-28T14:47:20.887720+00:00",
+      "aqiSnapshot": null,
+      "state": "reviewing_goals",
+      "answeredQuestionIds": [],
+      "currentQuestionId": null,
+      "customEntries": [],
+      "generatedQuestions": [],
+      "generatedGoals": [
+        {
+          "duration_minutes": 480,
+          "linked_activity": "Office",
+          "schedule_type": "fixed",
+          "reason": "Essential trip.",
+          "place_type": "outdoor_essential",
+          "goal_id": "goal_001",
+          "end_time": "17:00",
+          "tips": [
+            "Wear N95 mask."
+          ],
+          "start_time": "07:00",
+          "priority": "high",
+          "title": "Early office commute"
+        },
+        {
+          "duration_minutes": 30,
+          "linked_activity": "Yoga",
+          "schedule_type": "flexible",
+          "reason": "Indoor practice.",
+          "place_type": "indoor",
+          "goal_id": "goal_002",
+          "end_time": "06:30",
+          "tips": [],
+          "start_time": "06:00",
+          "priority": "medium",
+          "title": "Morning yoga"
+        }
+      ],
+      "currentGoalIndex": 0,
+      "askedQuestionIds": [],
+      "currentStep": "goal_review",
+      "askedQuestionKeys": [],
+      "planningConstraints": [],
+      "followupCount": 0,
+      "goalDecisions": {
+        "goal_001": "added"
+      },
+      "activityDetails": {},
+      "date": "2026-11-28",
+      "currentActivityIndex": 0,
+      "skippedQuestionIds": [],
+      "sessionId": "session_1795877238_ewqnis",
+      "userId": "test_part8_user",
+      "answers": {}
+    }
+  },
+  "daily_goals": {
+    "g_001": {
+      "title": "Indoor workout session",
+      "linkedActivity": "Run",
+      "status": "added",
+      "goalId": "g_001",
+      "priority": "high",
+      "durationMinutes": 30,
+      "reason": "Outdoor AQI is Low until 10:00 AM.",
+      "tips": [
+        "Use AC for comfort.",
+        "Monitor breathing."
+      ],
+      "placeType": "indoor",
+      "userId": "2mgcl4tMBEQyob4x7jZYHZCOXfn1",
+      "date": "2026-11-28",
+      "startTime": "07:10",
+      "sessionId": "session_1795872209_9c7dus",
+      "updatedAt": "2026-11-28T13:31:44.219906+00:00"
+    },
+    "g_002": {
+      "title": "School and office time",
+      "linkedActivity": "School / College",
+      "status": "added",
+      "goalId": "g_002",
+      "priority": "high",
+      "durationMinutes": 180,
+      "reason": "Essential trips require precautions during Moderate AQI.",
+      "tips": [
+        "Wear N95 mask.",
+        "Choose shortest route."
+      ],
+      "placeType": "outdoor_essential",
+      "userId": "2mgcl4tMBEQyob4x7jZYHZCOXfn1",
+      "date": "2026-11-28",
+      "startTime": "08:00",
+      "sessionId": "session_1795872209_9c7dus",
+      "updatedAt": "2026-11-28T13:31:46.615283+00:00"
+    },
+    "g_003": {
+      "title": "Morning cycling activity",
+      "linkedActivity": "Cycling",
+      "status": "added",
+      "goalId": "g_003",
+      "priority": "medium",
+      "durationMinutes": 15,
+      "reason": "AQI is Moderate until 17:00; use best low-risk window.",
+      "tips": [
+        "Keep duration short.",
+        "Check local alerts."
+      ],
+      "placeType": "outdoor_best_hour",
+      "userId": "2mgcl4tMBEQyob4x7jZYHZCOXfn1",
+      "date": "2026-11-28",
+      "startTime": "11:10",
+      "sessionId": "session_1795872209_9c7dus",
+      "updatedAt": "2026-11-28T13:31:20.769746+00:00"
+    },
+    "goal_001": {
+      "goalId": "goal_001",
+      "sessionId": "session_1795877238_ewqnis",
+      "userId": "test_part8_user",
+      "date": "2026-11-28",
+      "title": "Early office commute",
+      "startTime": "07:00",
+      "durationMinutes": 480,
+      "placeType": "outdoor_essential",
+      "linkedActivity": "Office",
+      "reason": "Essential trip.",
+      "tips": [
+        "Wear N95 mask."
+      ],
+      "priority": "high",
+      "status": "added",
+      "updatedAt": "2026-11-28T14:47:20.480057+00:00"
     }
   }
 }
