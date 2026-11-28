@@ -111,12 +111,34 @@ class DailyGoalResponse(BaseModel):
     tips: List[str] = Field(default_factory=list)
     priority: str = "medium"
     status: str = "added"  # added | skipped | done
+    createdAt: Optional[str] = None
     completedAt: Optional[str] = None
 
 
+class GoalCreateRequest(BaseModel):
+    """POST /api/goals — add a custom goal for today or an upcoming date"""
+    title: str
+    start_time: str = "09:00"
+    duration_minutes: int = 30
+    place_type: Literal["indoor", "outdoor_best_hour", "essential_precaution"] = "indoor"
+    linked_activity: str = ""
+    reason: str = "Added to your daily plan."
+    tips: List[str] = Field(default_factory=list)
+    priority: Literal["high", "medium", "low"] = "medium"
+    date: Optional[str] = None  # YYYY-MM-DD; defaults to today on server
+
+
 class GoalUpdateRequest(BaseModel):
-    """PUT /api/goals/{goal_id} — mark done/undo"""
-    status: Literal["added", "done"]
+    """PUT /api/goals/{goal_id} — mark done/undo or edit goal fields"""
+    status: Optional[Literal["added", "done", "skipped"]] = None
+    title: Optional[str] = None
+    start_time: Optional[str] = None
+    duration_minutes: Optional[int] = None
+    place_type: Optional[Literal["indoor", "outdoor_best_hour", "essential_precaution"]] = None
+    linked_activity: Optional[str] = None
+    reason: Optional[str] = None
+    priority: Optional[Literal["high", "medium", "low"]] = None
+    date: Optional[str] = None
 
 
 class TodayGoalsResponse(BaseModel):

@@ -137,24 +137,31 @@ export async function saveGoalDecision(
 
 // ─── Today's Goals (server-backed) ───
 
+/** Map server goal object to DailyGoal */
+function mapServerGoal(g: any): DailyGoal {
+  return {
+    goal_id: g.goalId,
+    title: g.title,
+    start_time: g.startTime,
+    duration_minutes: g.durationMinutes,
+    place_type: g.placeType,
+    linked_activity: g.linkedActivity,
+    reason: g.reason,
+    tips: g.tips || [],
+    priority: g.priority,
+    completed: g.status === 'done',
+    date: g.date,
+    created_at: g.createdAt,
+    completed_at: g.completedAt,
+    decision: g.status === 'done' ? 'added' : g.status,
+  };
+}
+
 /** Load today's goals from the server */
 export async function loadTodayGoalsFromServer(): Promise<DailyGoal[]> {
   try {
     const data = await goalsApi.getToday();
-    const goals: DailyGoal[] = (data.goals || []).map((g: any) => ({
-      goal_id: g.goalId,
-      title: g.title,
-      start_time: g.startTime,
-      duration_minutes: g.durationMinutes,
-      place_type: g.placeType,
-      linked_activity: g.linkedActivity,
-      reason: g.reason,
-      tips: g.tips || [],
-      priority: g.priority,
-      completed: g.status === 'done',
-      completed_at: g.completedAt,
-      decision: g.status === 'done' ? 'added' : g.status,
-    }));
+    const goals: DailyGoal[] = (data.goals || []).map(mapServerGoal);
     // Cache locally
     try {
       localStorage.setItem(GOALS_CACHE_KEY, JSON.stringify(goals));
@@ -169,6 +176,75 @@ export async function loadTodayGoalsFromServer(): Promise<DailyGoal[]> {
     } catch {
       return [];
     }
+  }
+}
+
+/** Load upcoming goals (after today) from the server */
+export async function loadUpcomingGoalsFromServer(): Promise<DailyGoal[]> {
+  try {
+    const data = await goalsApi.getUpcoming();
+    return (data.goals || []).map(mapServerGoal);
+  } catch (err) {
+    console.error('Failed to load upcoming goals from server:', err);
+    return [];
+  }
+}
+
+/** Create a custom goal on the server (today or upcoming) */
+export async function createCustomGoalOnServer(payload: {
+  title: string;
+  start_time: string;
+  duration_minutes: number;
+  place_type?: 'indoor' | 'outdoor_best_hour' | 'essential_precaution';
+  linked_activity?: string;
+  reason?: string;
+  priority?: 'high' | 'medium' | 'low';
+  date?: string;
+}): Promise<DailyGoal | null> {
+  try {
+    const created = await goalsApi.createGoal(payload);
+    const mapped = mapServerGoal(created);
+    const todayStr = getTodayDateString();
+    if (!mapped.date || mapped.date === todayStr) {
+      addGoalToToday(mapped);
+    }
+    return mapped;
+  } catch (err) {
+    console.error('Failed to create custom goal on server:', err);
+    return null;
+  }
+}
+
+/** Update goal fields or status on the server */
+export async function updateGoalOnServer(
+  goalId: string,
+  payload: {
+    status?: 'added' | 'done' | 'skipped';
+    title?: string;
+    start_time?: string;
+    duration_minutes?: number;
+    place_type?: 'indoor' | 'outdoor_best_hour' | 'essential_precaution';
+    linked_activity?: string;
+    reason?: string;
+    priority?: 'high' | 'medium' | 'low';
+    date?: string;
+  }
+): Promise<DailyGoal | null> {
+  try {
+    const updated = await goalsApi.updateGoal(goalId, payload);
+    const mapped = mapServerGoal(updated);
+    if (payload.status === 'skipped') {
+      removeGoalFromToday(goalId);
+    } else {
+      const todayStr = getTodayDateString();
+      if (!mapped.date || mapped.date === todayStr) {
+        addGoalToToday(mapped);
+      }
+    }
+    return mapped;
+  } catch (err) {
+    console.error('Failed to update goal on server:', err);
+    return null;
   }
 }
 
@@ -240,7 +316,10 @@ export function saveTodayGoals(goals: DailyGoal[]): void {
 export function addGoalToToday(goal: DailyGoal): DailyGoal[] {
   const current = getTodayGoals();
   const filtered = current.filter((g) => g.goal_id !== goal.goal_id);
-  filtered.push(goal);
+  filtered.push({
+    ...goal,
+    created_at: goal.created_at || new Date().toISOString(),
+  });
   saveTodayGoals(filtered);
   return getTodayGoals();
 }

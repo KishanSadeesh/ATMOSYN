@@ -168,9 +168,48 @@ export const goalsApi = {
     return res.data;
   },
 
-  /** Mark a goal done or undo */
-  updateGoal: async (goalId: string, status: 'added' | 'done') => {
-    const res = await api.put(`/goals/${goalId}`, { status });
+  /** Get upcoming added goals (after today) */
+  getUpcoming: async () => {
+    const res = await api.get('/goals/upcoming');
+    return res.data;
+  },
+
+  /** Create a custom goal for today or an upcoming date */
+  createGoal: async (payload: {
+    title: string;
+    start_time: string;
+    duration_minutes: number;
+    place_type?: 'indoor' | 'outdoor_best_hour' | 'essential_precaution';
+    linked_activity?: string;
+    reason?: string;
+    tips?: string[];
+    priority?: 'high' | 'medium' | 'low';
+    date?: string;
+  }) => {
+    const res = await api.post('/goals', payload);
+    return res.data;
+  },
+
+  /** Mark a goal done/undo or update goal fields */
+  updateGoal: async (
+    goalId: string,
+    payload:
+      | 'added'
+      | 'done'
+      | {
+          status?: 'added' | 'done' | 'skipped';
+          title?: string;
+          start_time?: string;
+          duration_minutes?: number;
+          place_type?: 'indoor' | 'outdoor_best_hour' | 'essential_precaution';
+          linked_activity?: string;
+          reason?: string;
+          priority?: 'high' | 'medium' | 'low';
+          date?: string;
+        }
+  ) => {
+    const body = typeof payload === 'string' ? { status: payload } : payload;
+    const res = await api.put(`/goals/${goalId}`, body);
     return res.data;
   },
 };

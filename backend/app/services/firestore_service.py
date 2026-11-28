@@ -163,6 +163,23 @@ class FirestoreService:
             ]
         return sorted(goals, key=lambda g: g.get("startTime", "00:00"))
 
+    async def get_upcoming_goals(self, user_id: str, after_date: str) -> List[Dict[str, Any]]:
+        """Get active goals scheduled for dates after `after_date`."""
+        if self.db:
+            docs = (
+                self.db.collection("daily_goals")
+                .where("userId", "==", user_id)
+                .where("date", ">", after_date)
+                .stream()
+            )
+            goals = [d.to_dict() for d in docs]
+        else:
+            goals = [
+                g for g in self._local.get("daily_goals", {}).values()
+                if g.get("userId") == user_id and (g.get("date") or "") > after_date
+            ]
+        return sorted(goals, key=lambda g: (g.get("date", ""), g.get("startTime", "00:00")))
+
     async def get_goal(self, goal_id: str) -> Optional[Dict[str, Any]]:
         if self.db:
             doc = self.db.collection("daily_goals").document(goal_id).get()
