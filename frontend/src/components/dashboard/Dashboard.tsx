@@ -2,9 +2,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { Header } from './Header';
 import { AqiWidget } from './AqiWidget';
 import { WeatherWidget } from './WeatherWidget';
-import { GoalsWidget } from './GoalsWidget';
+import { AdvisorGoalsCard } from './AdvisorGoalsCard';
 import { CurrentGoalBanner } from './CurrentGoalBanner';
-import { AdvisorCard } from './AdvisorCard';
 import { SkeletonLoader } from './SkeletonLoader';
 import { AdvisorView, type AdvisorInitialMode } from '../advisor/AdvisorView';
 import { locationApi, airQualityApi, weatherApi, setAuthToken } from '../../api/client';
@@ -337,17 +336,15 @@ export function Dashboard() {
               </div>
             </div>
 
-            {/* Lower Section: Today's Goals + Advisor Card */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <GoalsWidget
-                onOpenAdvisor={handleAdvisorClick}
-                onEditPlan={handleEditPlanClick}
-                onEditGoal={handleEditGoalClick}
-                refreshTrigger={refreshGoalsTrigger}
-                onGoalToggled={() => setRefreshGoalsTrigger((prev) => prev + 1)}
-              />
-              <AdvisorCard onPlanClick={handleAdvisorClick} status={advisorStatus} />
-            </div>
+            {/* Lower Section: Full-width Green Air & Health Advisor + Goals Card */}
+            <AdvisorGoalsCard
+              status={advisorStatus}
+              onOpenAdvisor={handleAdvisorClick}
+              onEditPlan={handleEditPlanClick}
+              onEditGoal={handleEditGoalClick}
+              refreshTrigger={refreshGoalsTrigger}
+              onGoalToggled={() => setRefreshGoalsTrigger((prev) => prev + 1)}
+            />
           </div>
         )}
       </main>
