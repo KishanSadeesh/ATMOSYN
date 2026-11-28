@@ -8,18 +8,18 @@ interface AdvisorCardProps {
 
 export function AdvisorCard({ onPlanClick, status = 'not_started' }: AdvisorCardProps) {
   let buttonText = 'Plan my day';
-  let badgeText = 'Winter Smog Protection';
+  let badgeText = 'Daily Air & Health Plan';
   let subtitle =
-    'One question at a time. Answers turn into neat, indoor-first daily goals calibrated to your local hourly air quality.';
+    'Build a personalized, indoor-first routine calibrated to your local hourly air quality.';
 
   if (status === 'asking' || status === 'reviewing_goals') {
     buttonText = 'Continue';
-    badgeText = 'Session in progress';
-    subtitle = 'Your previous check-in is saved. Continue right where you left off.';
+    badgeText = 'Plan in Progress';
+    subtitle = 'Your air & health check-in is saved. Continue right where you left off.';
   } else if (status === 'completed') {
     buttonText = 'View my goals';
-    badgeText = 'Plan Ready';
-    subtitle = "Today's daily routine is active and calibrated to current air quality.";
+    badgeText = 'Active Daily Plan';
+    subtitle = "Your daily air & health routine is active and tailored to today's air quality.";
   }
 
   return (
@@ -34,7 +34,7 @@ export function AdvisorCard({ onPlanClick, status = 'not_started' }: AdvisorCard
         </div>
 
         <h3 className="text-xl font-bold tracking-tight text-white mb-1.5 leading-snug">
-          Personal Air Advisor
+          Air &amp; Health Advisor
         </h3>
 
         <p className="text-xs text-emerald-100/90 leading-relaxed max-w-sm mb-5">

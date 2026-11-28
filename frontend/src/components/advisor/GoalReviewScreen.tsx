@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ArrowLeft, Clock, ShieldCheck, Plus, SkipForward, Edit3, Check, RefreshCw } from 'lucide-react';
+import { formatTime12h } from '../../utils/timeFormat';
+import { TimePicker12h } from '../common/TimePicker12h';
 import type { GoalItem } from '../../types/advisor';
 
 interface GoalReviewScreenProps {
@@ -150,7 +152,7 @@ export const GoalReviewScreen: React.FC<GoalReviewScreenProps> = ({
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold mb-3">
               <Clock className="w-3.5 h-3.5 text-emerald-600" />
               <span>
-                {selectedTime} · {goal.duration_minutes} min
+                {formatTime12h(selectedTime)} · {goal.duration_minutes} min
               </span>
             </div>
 
@@ -257,13 +259,8 @@ export const GoalReviewScreen: React.FC<GoalReviewScreenProps> = ({
                 <label className="block text-[11px] font-bold text-slate-600 mb-1">
                   Start time
                 </label>
-                <div className="flex items-center gap-2 mb-1.5">
-                  <input
-                    type="time"
-                    value={selectedTime}
-                    onChange={(e) => setSelectedTime(e.target.value)}
-                    className="px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-semibold bg-white text-slate-800"
-                  />
+                <div className="flex items-center gap-2 mb-2">
+                  <TimePicker12h value={selectedTime} onChange={setSelectedTime} />
                 </div>
                 <div className="flex flex-wrap gap-1 max-h-20 overflow-y-auto">
                   {COMMON_TIME_CHIPS.map((t) => (
@@ -277,7 +274,7 @@ export const GoalReviewScreen: React.FC<GoalReviewScreenProps> = ({
                           : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
                       }`}
                     >
-                      {t}
+                      {formatTime12h(t)}
                     </button>
                   ))}
                 </div>

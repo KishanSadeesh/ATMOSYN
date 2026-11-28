@@ -7,6 +7,7 @@ import {
   toggleGoalCompleted,
 } from '../../services/advisorStorage';
 import { useAuth } from '../../contexts/AuthContext';
+import { formatTime12h } from '../../utils/timeFormat';
 import type { DailyGoal } from '../../types/advisor';
 
 interface CurrentGoalBannerProps {
@@ -229,7 +230,7 @@ export function CurrentGoalBanner({
             >
               <Clock className={`w-3 h-3 ${isDelayed ? 'text-rose-600' : 'text-emerald-600'}`} />
               {isTomorrow ? 'Tomorrow · ' : ''}
-              {currentGoal!.start_time} · {currentGoal!.duration_minutes}m
+              {formatTime12h(currentGoal!.start_time)} · {currentGoal!.duration_minutes}m
             </span>
 
             {isDelayed && (

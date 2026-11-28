@@ -16,6 +16,8 @@ import {
   loadUpcomingGoalsFromServer,
   getTodayDateString,
 } from '../../services/advisorStorage';
+import { formatTime12h } from '../../utils/timeFormat';
+import { TimePicker12h } from '../common/TimePicker12h';
 
 interface PlanEditorScreenProps {
   onBack: () => void;
@@ -204,12 +206,7 @@ export const PlanEditorScreen: React.FC<PlanEditorScreenProps> = ({
               <label className="block text-[11px] font-bold text-slate-600 mb-1">
                 Start Time
               </label>
-              <input
-                type="time"
-                value={startTime}
-                onChange={(e) => setStartTime(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white text-slate-800"
-              />
+              <TimePicker12h value={startTime} onChange={setStartTime} />
             </div>
 
             <div>
@@ -330,7 +327,7 @@ export const PlanEditorScreen: React.FC<PlanEditorScreenProps> = ({
                 <div className="flex items-center gap-2 shrink-0">
                   <span className="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700 font-semibold text-[11px] inline-flex items-center gap-1">
                     <Clock className="w-3 h-3 text-emerald-600" />
-                    {g.start_time}
+                    {formatTime12h(g.start_time)}
                   </span>
                   <button
                     type="button"
@@ -368,7 +365,7 @@ export const PlanEditorScreen: React.FC<PlanEditorScreenProps> = ({
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <span className="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700 font-semibold text-[11px]">
-                    {g.start_time}
+                    {formatTime12h(g.start_time)}
                   </span>
                   <button
                     type="button"

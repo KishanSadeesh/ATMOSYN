@@ -16,6 +16,7 @@ import {
   toggleGoalCompleted,
 } from '../../services/advisorStorage';
 import { useAuth } from '../../contexts/AuthContext';
+import { formatTime12h } from '../../utils/timeFormat';
 import type { DailyGoal } from '../../types/advisor';
 
 interface GoalsWidgetProps {
@@ -76,11 +77,6 @@ export function GoalsWidget({
   const pendingGoals = goals.filter((g) => !g.completed);
   const completedGoals = goals.filter((g) => g.completed);
 
-  const totalMinutes = goals.reduce((acc, g) => acc + g.duration_minutes, 0);
-  const hours = Math.floor(totalMinutes / 60);
-  const minutes = totalMinutes % 60;
-  const totalTimeString = hours > 0 ? `${hours} h ${minutes} min` : `${minutes} min`;
-
   const renderGoalCard = (goal: DailyGoal, isCompleted: boolean) => (
     <div
       key={goal.goal_id}
@@ -125,7 +121,7 @@ export function GoalsWidget({
           <div className="flex items-center gap-1.5 mt-1.5">
             <span className="text-[10px] font-semibold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md inline-flex items-center gap-1">
               <Clock className="w-3 h-3 text-emerald-600" />
-              {goal.start_time}
+              {formatTime12h(goal.start_time)}
             </span>
             <span className="text-[10px] font-medium text-slate-400">
               {formatDuration(goal.duration_minutes)}
@@ -160,7 +156,7 @@ export function GoalsWidget({
         </div>
         {goals.length > 0 ? (
           <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-100">
-            {completedGoals.length}/{goals.length} done · {totalTimeString}
+            {completedGoals.length}/{goals.length} done
           </span>
         ) : (
           <span className="text-[11px] font-semibold text-slate-400">Indoor-First</span>

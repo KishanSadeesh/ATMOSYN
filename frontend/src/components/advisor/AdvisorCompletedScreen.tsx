@@ -8,6 +8,7 @@ import {
   Pencil,
   Plus,
 } from 'lucide-react';
+import { formatTime12h } from '../../utils/timeFormat';
 import type { DailyGoal } from '../../types/advisor';
 
 interface AdvisorCompletedScreenProps {
@@ -68,10 +69,6 @@ export const AdvisorCompletedScreen: React.FC<AdvisorCompletedScreenProps> = ({
   }
 
   const totalGoals = addedGoals.length;
-  const totalMinutes = addedGoals.reduce((acc, g) => acc + g.duration_minutes, 0);
-  const hours = Math.floor(totalMinutes / 60);
-  const minutes = totalMinutes % 60;
-  const timeSummary = hours > 0 ? `${hours} h ${minutes} min` : `${minutes} min`;
 
   // CASE 1: EVERYTHING SKIPPED ("No goals added.")
   if (totalGoals === 0) {
@@ -120,7 +117,7 @@ export const AdvisorCompletedScreen: React.FC<AdvisorCompletedScreenProps> = ({
         </div>
 
         <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight text-center mb-1">
-          {totalGoals} {totalGoals === 1 ? 'goal' : 'goals'} · {timeSummary}
+          {totalGoals} {totalGoals === 1 ? 'goal' : 'goals'}
         </h2>
         <p className="text-xs text-slate-500 text-center mb-6">
           Saved to Today's Goals on your dashboard.
@@ -140,7 +137,7 @@ export const AdvisorCompletedScreen: React.FC<AdvisorCompletedScreenProps> = ({
 
               <div className="flex items-center gap-1.5 shrink-0 ml-2">
                 <span className="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700 font-semibold text-[11px]">
-                  {g.start_time}
+                  {formatTime12h(g.start_time)}
                 </span>
                 <span className="text-[11px] text-slate-400 font-medium">
                   {g.duration_minutes}m
