@@ -82,6 +82,7 @@ export function AdvisorGoalsCard({
 
     if (prevGoal) {
       await toggleGoalOnServer(id, prevGoal.completed);
+      onGoalToggled?.();
     }
   };
 
@@ -90,6 +91,7 @@ export function AdvisorGoalsCard({
     setGoals(updated);
     onGoalToggled?.();
     await updateGoalOnServer(goal.goal_id, { status: 'skipped' });
+    onGoalToggled?.();
   };
 
   const handleRequestDelete = (goal: DailyGoal) => {

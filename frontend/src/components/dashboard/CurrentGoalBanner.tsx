@@ -104,18 +104,23 @@ export function CurrentGoalBanner({
   }, []);
 
   useEffect(() => {
+    setGoals(getTodayGoals());
     if (authLoading || !uid) return;
+    let cancelled = false;
     const loadGoals = async () => {
       try {
         const serverGoals = await loadTodayGoalsFromServer();
-        setGoals(serverGoals);
+        if (!cancelled) setGoals(serverGoals);
       } catch {
-        setGoals(getTodayGoals());
+        if (!cancelled) setGoals(getTodayGoals());
       } finally {
-        setInitialLoading(false);
+        if (!cancelled) setInitialLoading(false);
       }
     };
     loadGoals();
+    return () => {
+      cancelled = true;
+    };
   }, [refreshTrigger, authLoading, uid]);
 
   if (initialLoading && goals.length === 0) {
