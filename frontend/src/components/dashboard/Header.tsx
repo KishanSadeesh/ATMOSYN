@@ -11,6 +11,7 @@ interface HeaderProps {
   stationName?: string;
   lastUpdated?: string;
   isRefreshing?: boolean;
+  isDetectingLocation?: boolean;
   isWinterMode?: boolean;
   onSearchCity: (city: string) => void;
   onDetectLocation: () => void;
@@ -22,6 +23,7 @@ export function Header({
   stationName,
   lastUpdated,
   isRefreshing,
+  isDetectingLocation = false,
   isWinterMode = false,
   onSearchCity,
   onDetectLocation,
@@ -32,6 +34,20 @@ export function Header({
   const [locationNotice, setLocationNotice] = useState<string | null>(null);
   const [isLocationInfoOpen, setIsLocationInfoOpen] = useState(false);
   const locationBoxRef = useRef<HTMLDivElement>(null);
+  const wasDetectingRef = useRef(false);
+
+  useEffect(() => {
+    if (wasDetectingRef.current && !isDetectingLocation) {
+      setLocationNotice(null);
+    }
+    wasDetectingRef.current = isDetectingLocation;
+  }, [isDetectingLocation]);
+
+  useEffect(() => {
+    if (!isDetectingLocation) {
+      setLocationNotice(null);
+    }
+  }, [locationName, isDetectingLocation]);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { HourlyAQIItem } from '../../types/aqi';
 import { Clock, Sparkles } from 'lucide-react';
 
@@ -6,8 +6,43 @@ interface HourlyAqiMeterProps {
   hours: HourlyAQIItem[];
 }
 
+function findNowIndex(hours: HourlyAQIItem[], nowMs: number): number {
+  const now = new Date(nowMs);
+  const exactIdx = hours.findIndex((h) => {
+    const d = new Date(h.time);
+    return (
+      !isNaN(d.getTime()) &&
+      d.getFullYear() === now.getFullYear() &&
+      d.getMonth() === now.getMonth() &&
+      d.getDate() === now.getDate() &&
+      d.getHours() === now.getHours()
+    );
+  });
+  if (exactIdx !== -1) return exactIdx;
+
+  let closestIdx = 0;
+  let smallestDiff = Infinity;
+  hours.forEach((h, idx) => {
+    const d = new Date(h.time);
+    if (!isNaN(d.getTime())) {
+      const diff = Math.abs(d.getTime() - nowMs);
+      if (diff < smallestDiff) {
+        smallestDiff = diff;
+        closestIdx = idx;
+      }
+    }
+  });
+  return smallestDiff <= 24 * 60 * 60 * 1000 ? closestIdx : 0;
+}
+
 export function HourlyAqiMeter({ hours }: HourlyAqiMeterProps) {
   const [activeHour, setActiveHour] = useState<HourlyAQIItem | null>(null);
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+
+  useEffect(() => {
+    const timer = setInterval(() => setNowMs(Date.now()), 60000);
+    return () => clearInterval(timer);
+  }, []);
 
   if (!hours || hours.length === 0) {
     return (
@@ -40,7 +75,9 @@ export function HourlyAqiMeter({ hours }: HourlyAqiMeterProps) {
     }
   };
 
-  const selectedHour = activeHour || hours[0];
+  const nowIndex = findNowIndex(hours, nowMs);
+  const nowHourItem = hours[nowIndex];
+  const selectedHour = activeHour || nowHourItem || hours[0];
 
   return (
     <div className="flex flex-col gap-3 pt-2">
@@ -63,7 +100,7 @@ export function HourlyAqiMeter({ hours }: HourlyAqiMeterProps) {
           aria-label="24 hour air quality gradient meter"
         >
           {hours.map((item, idx) => {
-            const isNow = idx === 0;
+            const isNow = idx === nowIndex;
             const hasData = item.aqi !== null && item.aqi !== undefined && !Number.isNaN(item.aqi);
             const isBest = hasData && bestHour && item.time === bestHour.time && item.aqi < 200;
             const isSelected = selectedHour && selectedHour.time === item.time;
@@ -136,7 +173,7 @@ export function HourlyAqiMeter({ hours }: HourlyAqiMeterProps) {
               <span className="font-bold text-slate-800 text-sm">
                 {formatHourLabel(selectedHour.time)}
               </span>
-              {selectedHour.time === hours[0]?.time && (
+              {nowHourItem && selectedHour.time === nowHourItem.time && (
                 <span className="ml-2 text-[10px] bg-slate-200 text-slate-700 font-bold px-1.5 py-0.5 rounded">
                   Now
                 </span>

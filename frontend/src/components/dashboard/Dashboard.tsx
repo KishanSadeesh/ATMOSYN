@@ -39,6 +39,7 @@ export function Dashboard() {
 
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
+  const [isDetectingLocation, setIsDetectingLocation] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<string>('');
   const [isAdvisorOpen, setIsAdvisorOpen] = useState<boolean>(false);
@@ -164,10 +165,12 @@ export function Dashboard() {
   // Handle GPS Location Request
   const handleDetectLocation = () => {
     if (!navigator.geolocation) {
+      setIsDetectingLocation(false);
       setError("Geolocation is not supported by your browser. Please search for your city above.");
       return;
     }
 
+    setIsDetectingLocation(true);
     navigator.geolocation.getCurrentPosition(
       async (pos) => {
         const { latitude, longitude } = pos.coords;
@@ -185,9 +188,12 @@ export function Dashboard() {
             lon: longitude,
             name: `Coordinates (${latitude.toFixed(2)}, ${longitude.toFixed(2)})`,
           });
+        } finally {
+          setIsDetectingLocation(false);
         }
       },
       (err) => {
+        setIsDetectingLocation(false);
         let msg = 'Could not access device location.';
         if (err.code === err.PERMISSION_DENIED) {
           msg = 'Location permission denied. Showing Coimbatore by default. You can search any city above.';
@@ -257,6 +263,7 @@ export function Dashboard() {
         stationName={currentAqi?.station}
         lastUpdated={lastUpdated}
         isRefreshing={refreshing}
+        isDetectingLocation={isDetectingLocation}
         isWinterMode={isWinterMode}
         onSearchCity={handleSearchCity}
         onDetectLocation={handleDetectLocation}
