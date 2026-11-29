@@ -279,6 +279,22 @@ export const advisorApi = {
     const res = await api.post('/advisor/goals/generate', payload);
     return res.data;
   },
+
+  checkGoalTime: async (payload: {
+    title: string;
+    start_time: string;
+    duration_minutes?: number;
+    place_type?: string;
+    hourly_aqi?: Record<string, any>[];
+  }): Promise<{
+    message: string;
+    has_better_time: boolean;
+    suggested_time?: string | null;
+    ai_powered: boolean;
+  }> => {
+    const res = await api.post('/advisor/check-goal-time', payload);
+    return res.data;
+  },
 };
 
 // Aliases for compatibility

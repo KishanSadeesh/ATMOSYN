@@ -1,14 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowLeft, Clock, ShieldCheck, Plus, SkipForward, Edit3, Check, RefreshCw, Minus, X } from 'lucide-react';
+import { ArrowLeft, Clock, ShieldCheck, Plus, SkipForward, Edit3, Check, RefreshCw, Minus, X, Sparkles, Loader2, AlertTriangle } from 'lucide-react';
 import { formatTime12h, stepTimeMinutes } from '../../utils/timeFormat';
+import { analyzeGoalAgainstHourlyAqi } from '../../utils/aqiGoalAdvisor';
+import { advisorApi } from '../../api/client';
 import { ClockTimePicker } from '../common/ClockTimePicker';
 import type { GoalItem } from '../../types/advisor';
+import type { HourlyAQIItem } from '../../types/aqi';
 
 interface GoalReviewScreenProps {
   goal: GoalItem;
   currentIndex: number;
   totalGoals: number;
   availableActivities?: string[];
+  hourlyAqi?: HourlyAQIItem[];
   decision?: 'added' | 'skipped';
   isSingleEdit?: boolean;
   onAdd: (edits?: {
@@ -29,6 +33,7 @@ export const GoalReviewScreen: React.FC<GoalReviewScreenProps> = ({
   currentIndex,
   totalGoals,
   availableActivities = [],
+  hourlyAqi = [],
   decision,
   isSingleEdit = false,
   onAdd,
@@ -38,6 +43,14 @@ export const GoalReviewScreen: React.FC<GoalReviewScreenProps> = ({
 }) => {
   const [showEditor, setShowEditor] = useState(false);
   const [selectedTime, setSelectedTime] = useState(goal.start_time);
+  const [dismissedAqiSuggestion, setDismissedAqiSuggestion] = useState(false);
+  const [aiPopupOpen, setAiPopupOpen] = useState(false);
+  const [aiPopupLoading, setAiPopupLoading] = useState(false);
+  const [aiPopupData, setAiPopupData] = useState<{
+    message: string;
+    hasBetterTime: boolean;
+    suggestedTime?: string | null;
+  } | null>(null);
   const [editedDuration, setEditedDuration] = useState(goal.duration_minutes);
   const [editedTitle, setEditedTitle] = useState(goal.title);
   const [editedReason, setEditedReason] = useState(goal.reason);
@@ -52,7 +65,179 @@ export const GoalReviewScreen: React.FC<GoalReviewScreenProps> = ({
     setEditedPriority(goal.priority);
     setEditedActivity(goal.linked_activity);
     setShowEditor(false);
+    setDismissedAqiSuggestion(false);
   }, [goal.goal_id, goal.start_time, goal.duration_minutes, goal.title, goal.reason, goal.priority, goal.linked_activity]);
+
+  const aqiAnalysis = analyzeGoalAgainstHourlyAqi(selectedTime, goal.place_type, hourlyAqi);
+
+  const renderAqiSuggestionBanner = (allowOpenEditor: boolean) => {
+    if (aqiAnalysis.status === 'unavailable') return null;
+
+    if (aqiAnalysis.status === 'suggest_change' && aqiAnalysis.suggestedTime24 && !dismissedAqiSuggestion) {
+      return (
+        <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 flex flex-col gap-2 text-left w-full">
+          <div className="flex items-start gap-2 text-xs text-rose-900 leading-snug">
+            <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+            <span>{aqiAnalysis.statement}</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedTime(aqiAnalysis.suggestedTime24!);
+                setDismissedAqiSuggestion(false);
+              }}
+              className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs inline-flex items-center gap-1 transition cursor-pointer"
+            >
+              <Check className="w-3.5 h-3.5" />
+              <span>Okay, use {formatTime12h(aqiAnalysis.suggestedTime24)}</span>
+            </button>
+            {allowOpenEditor && (
+              <button
+                type="button"
+                onClick={openEditor}
+                className="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-semibold text-xs transition cursor-pointer"
+              >
+                Not okay, change
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setDismissedAqiSuggestion(true)}
+              className="px-2 py-1 text-xs font-medium text-slate-500 hover:text-slate-700 transition cursor-pointer"
+            >
+              Keep {formatTime12h(selectedTime)}
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    if (aqiAnalysis.status === 'good') {
+      return (
+        <div className="px-3 py-2 rounded-xl bg-emerald-50/80 border border-emerald-200/70 flex items-center gap-2 text-xs text-emerald-900 text-left w-full">
+          <Sparkles className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+          <span>{aqiAnalysis.statement}</span>
+        </div>
+      );
+    }
+
+    return null;
+  };
+
+  const renderAiPopupModal = () => {
+    if (!aiPopupOpen) return null;
+    const isWarning = Boolean(aiPopupData?.hasBetterTime);
+
+    return (
+      <div
+        className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4"
+        role="dialog"
+        aria-modal="true"
+        aria-label="AI Air Assistant"
+      >
+        <div className={`bg-white border rounded-3xl shadow-xl max-w-sm w-full p-6 flex flex-col gap-4 ${isWarning ? 'border-rose-200' : 'border-slate-200'}`}>
+          <div className="flex items-center justify-between">
+            <div className="inline-flex items-center gap-2">
+              <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${
+                isWarning ? 'bg-rose-100 text-rose-600' : 'bg-emerald-100 text-emerald-700'
+              }`}>
+                {isWarning ? <AlertTriangle className="w-4 h-4" /> : <Sparkles className="w-4 h-4" />}
+              </div>
+              <div className="flex flex-col">
+                <span className="text-sm font-extrabold text-slate-900">
+                  AI Air Assistant
+                </span>
+                {isWarning && (
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-rose-600">
+                    Air Quality Warning
+                  </span>
+                )}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setAiPopupOpen(false)}
+              aria-label="Close"
+              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          {aiPopupLoading ? (
+            <div className="py-6 flex flex-col items-center justify-center text-center gap-3">
+              <Loader2 className="w-6 h-6 text-emerald-600 animate-spin" />
+              <p className="text-xs font-medium text-slate-500">
+                Checking the air quality around {formatTime12h(selectedTime)}...
+              </p>
+            </div>
+          ) : aiPopupData ? (
+            <>
+              <div className={`p-3.5 rounded-2xl text-sm leading-relaxed border ${
+                isWarning
+                  ? 'bg-rose-50 border-rose-200 text-rose-900 font-medium'
+                  : 'bg-emerald-50/70 border-emerald-200/80 text-slate-800'
+              }`}>
+                {aiPopupData.message}
+              </div>
+
+              <div className="flex flex-col gap-2 pt-1">
+                {aiPopupData.hasBetterTime && aiPopupData.suggestedTime ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const nextTime = aiPopupData.suggestedTime!;
+                        setSelectedTime(nextTime);
+                        setAiPopupOpen(false);
+                        handleConfirmAdd(nextTime);
+                      }}
+                      className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer"
+                    >
+                      <Check className="w-4 h-4" />
+                      <span>Okay, change to {formatTime12h(aiPopupData.suggestedTime)}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAiPopupOpen(false);
+                        handleConfirmAdd();
+                      }}
+                      className="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-semibold text-xs transition cursor-pointer"
+                    >
+                      Keep {formatTime12h(selectedTime)}
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAiPopupOpen(false);
+                        handleConfirmAdd();
+                      }}
+                      className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs inline-flex items-center justify-center gap-1.5 transition cursor-pointer"
+                    >
+                      <Check className="w-4 h-4" />
+                      <span>Okay, save for {formatTime12h(selectedTime)}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setAiPopupOpen(false)}
+                      className="w-full py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-semibold text-xs transition cursor-pointer"
+                    >
+                      Change time
+                    </button>
+                  </>
+                )}
+              </div>
+            </>
+          ) : null}
+        </div>
+      </div>
+    );
+  };
 
   const placeBadge =
     goal.place_type === 'indoor' ? (
@@ -69,9 +254,10 @@ export const GoalReviewScreen: React.FC<GoalReviewScreenProps> = ({
       </span>
     );
 
-  const handleConfirmAdd = () => {
+  const handleConfirmAdd = (overrideTime?: string) => {
+    const finalTime = overrideTime ?? selectedTime;
     const hasEdits =
-      selectedTime !== goal.start_time ||
+      finalTime !== goal.start_time ||
       editedDuration !== goal.duration_minutes ||
       editedTitle.trim() !== goal.title ||
       editedReason.trim() !== goal.reason ||
@@ -80,7 +266,7 @@ export const GoalReviewScreen: React.FC<GoalReviewScreenProps> = ({
 
     if (hasEdits) {
       onAdd({
-        start_time: selectedTime !== goal.start_time ? selectedTime : undefined,
+        start_time: finalTime !== goal.start_time ? finalTime : undefined,
         duration_minutes: editedDuration !== goal.duration_minutes ? editedDuration : undefined,
         title: editedTitle.trim() && editedTitle.trim() !== goal.title ? editedTitle.trim() : undefined,
         reason: editedReason.trim() && editedReason.trim() !== goal.reason ? editedReason.trim() : undefined,
@@ -89,6 +275,46 @@ export const GoalReviewScreen: React.FC<GoalReviewScreenProps> = ({
       });
     } else {
       onAdd();
+    }
+  };
+
+  const handleOpenAiCheckPopup = async () => {
+    setAiPopupOpen(true);
+    setAiPopupLoading(true);
+    setAiPopupData(null);
+
+    try {
+      const res = await advisorApi.checkGoalTime({
+        title: editedTitle.trim() || goal.title,
+        start_time: selectedTime,
+        duration_minutes: editedDuration,
+        place_type: goal.place_type,
+        hourly_aqi: hourlyAqi,
+      });
+      setAiPopupData({
+        message: res.message,
+        hasBetterTime: res.has_better_time,
+        suggestedTime: res.suggested_time,
+      });
+    } catch {
+      const local = analyzeGoalAgainstHourlyAqi(selectedTime, goal.place_type, hourlyAqi);
+      const chosen12 = formatTime12h(selectedTime);
+      const suggested12 = local.suggestedTime24 ? formatTime12h(local.suggestedTime24) : null;
+      if (local.status === 'suggest_change' && suggested12) {
+        setAiPopupData({
+          message: `Air pollution is higher at ${chosen12} for "${editedTitle.trim() || goal.title}". ${suggested12} has cleaner air — would you like to move it to ${suggested12}?`,
+          hasBetterTime: true,
+          suggestedTime: local.suggestedTime24,
+        });
+      } else {
+        setAiPopupData({
+          message: `Air pollution is low at ${chosen12} for "${editedTitle.trim() || goal.title}". Would you like to save it for ${chosen12}?`,
+          hasBetterTime: false,
+          suggestedTime: null,
+        });
+      }
+    } finally {
+      setAiPopupLoading(false);
     }
   };
 
@@ -245,7 +471,7 @@ export const GoalReviewScreen: React.FC<GoalReviewScreenProps> = ({
           <div className="flex items-center gap-2.5 pt-2">
             <button
               type="button"
-              onClick={handleConfirmAdd}
+              onClick={handleOpenAiCheckPopup}
               className="flex-1 py-3 px-5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl font-bold text-sm transition shadow-xs cursor-pointer active:scale-[0.99]"
             >
               Save
@@ -259,6 +485,8 @@ export const GoalReviewScreen: React.FC<GoalReviewScreenProps> = ({
             </button>
           </div>
         </div>
+
+        {renderAiPopupModal()}
       </div>
     );
   }
@@ -375,7 +603,7 @@ export const GoalReviewScreen: React.FC<GoalReviewScreenProps> = ({
 
               {/* Tips */}
               {goal.tips && goal.tips.length > 0 && (
-                <div className="flex flex-col gap-2 w-full max-w-md mb-5">
+                <div className="flex flex-col gap-2 w-full max-w-md mb-4">
                   {goal.tips.map((tip, i) => (
                     <div
                       key={i}
@@ -387,6 +615,11 @@ export const GoalReviewScreen: React.FC<GoalReviewScreenProps> = ({
                   ))}
                 </div>
               )}
+
+              {/* Pre-add AI AQI Meter Check */}
+              <div className="w-full max-w-md mb-5">
+                {renderAqiSuggestionBanner(!showEditor)}
+              </div>
 
               {/* Edit / Regenerate Controls */}
               {!showEditor && (
@@ -424,7 +657,7 @@ export const GoalReviewScreen: React.FC<GoalReviewScreenProps> = ({
           <div className="pt-5 mt-5 border-t border-slate-100 flex flex-col sm:flex-row gap-3">
             <button
               type="button"
-              onClick={handleConfirmAdd}
+              onClick={handleOpenAiCheckPopup}
               className={`flex-1 py-3.5 px-6 rounded-2xl font-bold text-sm shadow-sm transition active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer ${
                 decision === 'added'
                   ? 'bg-emerald-700 text-white ring-2 ring-emerald-400'
@@ -586,6 +819,8 @@ export const GoalReviewScreen: React.FC<GoalReviewScreenProps> = ({
           </div>
         )}
       </div>
+
+      {renderAiPopupModal()}
     </div>
   );
 };

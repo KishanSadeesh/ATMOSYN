@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowLeft, ArrowRight, Sparkles, Loader2 } from 'lucide-react';
 import type { GoalItem } from '../../types/advisor';
+import type { HourlyAQIItem } from '../../types/aqi';
 import { advisorApi } from '../../api/client';
 import {
   createCustomGoalOnServer,
@@ -9,6 +10,7 @@ import {
 import { GoalReviewScreen } from './GoalReviewScreen';
 
 interface PlanEditorScreenProps {
+  hourlyAqi?: HourlyAQIItem[];
   onBack: () => void;
   onEditGoal?: (goal: any) => void;
   onRunAdvisor: () => void;
@@ -33,6 +35,7 @@ function inferTimeFromWindow(win?: string | null): string {
 }
 
 export const PlanEditorScreen: React.FC<PlanEditorScreenProps> = ({
+  hourlyAqi = [],
   onBack,
   onRunAdvisor,
   onGoalsChanged,
@@ -123,6 +126,7 @@ export const PlanEditorScreen: React.FC<PlanEditorScreenProps> = ({
         goal={refinedGoal.goal}
         currentIndex={0}
         totalGoals={1}
+        hourlyAqi={hourlyAqi}
         isSingleEdit={true}
         onBack={() => setRefinedGoal(null)}
         onSkip={() => setRefinedGoal(null)}

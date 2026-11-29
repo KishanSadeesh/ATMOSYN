@@ -1,5 +1,10 @@
 {
-  "users": {},
+  "users": {
+    "4impK9Ovz1TtMBkoufRswqTHsYZ2": {
+      "userId": "4impK9Ovz1TtMBkoufRswqTHsYZ2",
+      "createdAt": "2026-11-29T07:25:51.782755+00:00"
+    }
+  },
   "profiles": {
     "2mgcl4tMBEQyob4x7jZYHZCOXfn1": {
       "userId": "2mgcl4tMBEQyob4x7jZYHZCOXfn1",
@@ -12,6 +17,17 @@
         "kids_5_12"
       ],
       "updatedAt": "2026-11-28T20:03:16.662077+00:00"
+    },
+    "4impK9Ovz1TtMBkoufRswqTHsYZ2": {
+      "household": [
+        "just_me"
+      ],
+      "equipment": [
+        "air_purifier",
+        "ac"
+      ],
+      "userId": "4impK9Ovz1TtMBkoufRswqTHsYZ2",
+      "updatedAt": "2026-11-29T07:29:03.087801+00:00"
     }
   },
   "advisor_sessions": {
@@ -748,6 +764,184 @@
           "kids_5_12"
         ]
       }
+    },
+    "4impK9Ovz1TtMBkoufRswqTHsYZ2_2026-11-29": {
+      "sessionVersion": 54,
+      "userId": "4impK9Ovz1TtMBkoufRswqTHsYZ2",
+      "weatherSnapshot": null,
+      "processedAnswerEvents": {
+        "evt_1795937239626_2mbbwi": {
+          "status": "next_question",
+          "question": {
+            "target_field": "duration",
+            "question_id": "q_followup_1",
+            "type": "single",
+            "activity_id": "Hospital / Clinic",
+            "semantic_key": "hospital_duration_input",
+            "text": "How long is hospital visit?",
+            "allow_skip": true,
+            "options": [
+              {
+                "label": "Under hour",
+                "id": "short",
+                "icon": "clock"
+              },
+              {
+                "label": "One to two",
+                "id": "medium",
+                "icon": "clock"
+              },
+              {
+                "label": "Over two",
+                "id": "long",
+                "icon": "clock"
+              }
+            ],
+            "source": "ai"
+          },
+          "followup_count": 1
+        }
+      },
+      "updatedAt": "2026-11-29T07:29:33.476111+00:00",
+      "aqiSnapshot": {
+        "band": "Moderate",
+        "aqi": 162
+      },
+      "state": "completed",
+      "answeredQuestionIds": [
+        "equipment_check",
+        "household_check",
+        "q_followup_1"
+      ],
+      "currentQuestionId": "q_followup_2",
+      "customEntries": [],
+      "generatedQuestions": [
+        {
+          "question_id": "q_followup_1",
+          "semantic_key": "hospital_duration_input",
+          "target_field": "duration",
+          "activity_id": "Hospital / Clinic",
+          "text": "How long is hospital visit?",
+          "type": "single",
+          "options": [
+            {
+              "id": "short",
+              "label": "Under hour",
+              "icon": "clock"
+            },
+            {
+              "id": "medium",
+              "label": "One to two",
+              "icon": "clock"
+            },
+            {
+              "id": "long",
+              "label": "Over two",
+              "icon": "clock"
+            }
+          ],
+          "allow_skip": true,
+          "source": "ai"
+        }
+      ],
+      "generatedGoals": [
+        {
+          "duration_minutes": 60,
+          "linked_activity": "Walk / Run",
+          "schedule_type": "fixed",
+          "commute_duration_minutes": null,
+          "schedule_basis": "fixed_commitment",
+          "goal_id": "g_001",
+          "end_time": "08:00",
+          "tips": [
+            "Monitor local air quality.",
+            "Stay hydrated during activity."
+          ],
+          "start_time": "07:00",
+          "place_type": "outdoor_essential",
+          "linked_activity_ids": null,
+          "reason": "Fixed commitment during Moderate AQI window.",
+          "priority": "high",
+          "title": "Walk Run Morning Activity"
+        },
+        {
+          "duration_minutes": 75,
+          "linked_activity": "Hospital / Clinic",
+          "schedule_type": "fixed",
+          "commute_duration_minutes": null,
+          "schedule_basis": "fixed_commitment",
+          "goal_id": "g_002",
+          "end_time": "19:15",
+          "tips": [
+            "Use air purifier nearby.",
+            "Check travel air quality."
+          ],
+          "start_time": "18:00",
+          "place_type": "outdoor_essential",
+          "linked_activity_ids": null,
+          "reason": "Fixed essential commitment during Moderate AQI window.",
+          "priority": "high",
+          "title": "Attend Hospital Appointment"
+        }
+      ],
+      "currentGoalIndex": 1,
+      "askedQuestionIds": [
+        "q_followup_1"
+      ],
+      "currentStep": "completed",
+      "askedQuestionKeys": [
+        "hospital_duration_input"
+      ],
+      "planningConstraints": [],
+      "followupCount": 1,
+      "goalDecisions": {
+        "g_002": "added",
+        "g_001": "added"
+      },
+      "activityDetails": {
+        "Walk / Run": {
+          "when": "07:00\u201308:00",
+          "duration": "1 hour",
+          "can_move": "Fixed",
+          "schedule_type": "fixed",
+          "start_time": "07:00",
+          "end_time": "08:00",
+          "commute_duration_minutes": 0,
+          "is_all_day": false,
+          "repeat_weekdays": false,
+          "not_sure_timing": false,
+          "duration_minutes": 60
+        },
+        "Hospital / Clinic": {
+          "when": "18:00",
+          "duration": "Unknown",
+          "can_move": "Fixed",
+          "schedule_type": "fixed",
+          "start_time": "18:00",
+          "commute_duration_minutes": 15,
+          "is_all_day": false,
+          "repeat_weekdays": false,
+          "not_sure_timing": false
+        }
+      },
+      "selectedActivities": [
+        "Walk / Run",
+        "Hospital / Clinic"
+      ],
+      "currentActivityIndex": 0,
+      "skippedQuestionIds": [],
+      "sessionId": "session_1795937149_3f2rrx",
+      "date": "2026-11-29",
+      "answers": {
+        "equipment_check": [
+          "air_purifier",
+          "ac"
+        ],
+        "household_check": [
+          "just_me"
+        ],
+        "q_followup_1": "medium"
+      }
     }
   },
   "daily_goals": {
@@ -811,44 +1005,44 @@
       "updatedAt": "2026-11-28T19:43:22.332422+00:00"
     },
     "g_001": {
-      "createdAt": "2026-11-28T20:10:28.089779+00:00",
-      "title": "Walk or run early",
-      "linkedActivity": "Walk / Run",
-      "status": "added",
       "goalId": "g_001",
-      "priority": "high",
-      "durationMinutes": 30,
-      "reason": "Utilizing the lowest AQI window before morning activities.",
+      "sessionId": "session_1795937149_3f2rrx",
+      "userId": "4impK9Ovz1TtMBkoufRswqTHsYZ2",
+      "date": "2026-11-29",
+      "title": "Walk Run Morning Activity",
+      "startTime": "07:00",
+      "durationMinutes": 60,
+      "placeType": "outdoor_essential",
+      "linkedActivity": "Walk / Run",
+      "reason": "Fixed commitment during Moderate AQI window.",
       "tips": [
-        "Wear appropriate gear.",
+        "Monitor local air quality.",
         "Stay hydrated during activity."
       ],
-      "placeType": "outdoor_best_hour",
-      "userId": "2mgcl4tMBEQyob4x7jZYHZCOXfn1",
-      "date": "2026-11-29",
-      "startTime": "05:30",
-      "sessionId": "session_1795895427_t359ei",
-      "updatedAt": "2026-11-28T20:19:22.143237+00:00"
+      "priority": "high",
+      "status": "added",
+      "createdAt": "2026-11-29T07:29:22.433729+00:00",
+      "updatedAt": "2026-11-29T07:29:22.433729+00:00"
     },
     "g_002": {
-      "createdAt": "2026-11-28T20:10:50.200912+00:00",
-      "title": "Gym session at 7 am",
-      "linkedActivity": "I want to go to gym morning at 7 am daily",
+      "createdAt": "2026-11-29T07:29:31.442291+00:00",
+      "linkedActivity": "Hospital / Clinic",
       "status": "added",
       "goalId": "g_002",
       "priority": "high",
-      "durationMinutes": 60,
-      "reason": "Fixed commitment maintained despite moderate AQI forecast.",
+      "durationMinutes": 75,
+      "reason": "Fixed essential commitment during Moderate AQI window.",
       "tips": [
-        "Use air purifier indoors.",
-        "Monitor personal comfort levels."
+        "Use air purifier nearby.",
+        "Check travel air quality."
       ],
-      "placeType": "indoor",
-      "userId": "2mgcl4tMBEQyob4x7jZYHZCOXfn1",
+      "placeType": "outdoor_essential",
+      "userId": "4impK9Ovz1TtMBkoufRswqTHsYZ2",
       "date": "2026-11-29",
-      "startTime": "08:00",
-      "sessionId": "session_1795895427_t359ei",
-      "updatedAt": "2026-11-28T20:19:23.600538+00:00"
+      "startTime": "19:00",
+      "sessionId": "session_1795937149_3f2rrx",
+      "updatedAt": "2026-11-29T07:43:43.623073+00:00",
+      "title": "Attend Hospital Appointment"
     },
     "custom_1795897202542_673aaf": {
       "goalId": "custom_1795897202542_673aaf",
@@ -868,6 +1062,82 @@
       "status": "added",
       "createdAt": "2026-11-28T20:20:02.542088+00:00",
       "updatedAt": "2026-11-28T20:20:02.542088+00:00"
+    },
+    "custom_1795938291872_5af6da": {
+      "createdAt": "2026-11-29T07:44:51.872378+00:00",
+      "linkedActivity": "Gym",
+      "status": "skipped",
+      "goalId": "custom_1795938291872_5af6da",
+      "priority": "medium",
+      "durationMinutes": 60,
+      "reason": "Added to today's plan.",
+      "tips": [
+        "Check local air quality before heading out."
+      ],
+      "placeType": "indoor",
+      "userId": "4impK9Ovz1TtMBkoufRswqTHsYZ2",
+      "date": "2026-11-29",
+      "startTime": "17:00",
+      "sessionId": "custom",
+      "updatedAt": "2026-11-29T08:12:01.485898+00:00",
+      "title": "Gym"
+    },
+    "custom_1795938580527_17740d": {
+      "goalId": "custom_1795938580527_17740d",
+      "sessionId": "custom",
+      "userId": "4impK9Ovz1TtMBkoufRswqTHsYZ2",
+      "date": "2026-11-29",
+      "title": "Go to showroom",
+      "startTime": "16:00",
+      "durationMinutes": 60,
+      "placeType": "indoor",
+      "linkedActivity": "Go to showroom",
+      "reason": "Added to today's plan.",
+      "tips": [
+        "Check local air quality before heading out."
+      ],
+      "priority": "medium",
+      "status": "added",
+      "createdAt": "2026-11-29T07:49:40.527121+00:00",
+      "updatedAt": "2026-11-29T07:49:40.527121+00:00"
+    },
+    "custom_1795939910826_3c6428": {
+      "goalId": "custom_1795939910826_3c6428",
+      "sessionId": "custom",
+      "userId": "4impK9Ovz1TtMBkoufRswqTHsYZ2",
+      "date": "2026-11-29",
+      "title": "Cook",
+      "startTime": "15:15",
+      "durationMinutes": 60,
+      "placeType": "indoor",
+      "linkedActivity": "Cook",
+      "reason": "Added to today's plan.",
+      "tips": [
+        "Check local air quality before heading out."
+      ],
+      "priority": "high",
+      "status": "added",
+      "createdAt": "2026-11-29T08:11:50.826013+00:00",
+      "updatedAt": "2026-11-29T08:11:50.826013+00:00"
+    },
+    "custom_1795940677006_afdc35": {
+      "goalId": "custom_1795940677006_afdc35",
+      "sessionId": "custom",
+      "userId": "4impK9Ovz1TtMBkoufRswqTHsYZ2",
+      "date": "2026-11-29",
+      "title": "Gym",
+      "startTime": "20:00",
+      "durationMinutes": 60,
+      "placeType": "indoor",
+      "linkedActivity": "Gym",
+      "reason": "Added to today's plan.",
+      "tips": [
+        "Check local air quality before heading out."
+      ],
+      "priority": "medium",
+      "status": "added",
+      "createdAt": "2026-11-29T08:24:37.006510+00:00",
+      "updatedAt": "2026-11-29T08:24:37.006510+00:00"
     }
   }
 }

@@ -552,3 +552,151 @@ async def handle_generate_goals(
             status_code=500,
             detail=f"Goal generation failed: {str(e)}",
         )
+
+
+from pydantic import BaseModel as _PydanticBaseModel
+from typing import List as _List, Optional as _Optional
+from app.core.llm import call_nvidia_json, get_nvidia_api_key
+
+
+class GoalTimeCheckRequest(_PydanticBaseModel):
+    title: str
+    start_time: str
+    duration_minutes: int = 60
+    place_type: str = "indoor"
+    hourly_aqi: _List[Dict[str, Any]] = []
+
+
+class GoalTimeCheckResponse(_PydanticBaseModel):
+    message: str
+    has_better_time: bool
+    suggested_time: _Optional[str] = None
+    ai_powered: bool = False
+
+
+class _GoalTimeAdviceLLM(_PydanticBaseModel):
+    message: str
+
+
+def _fmt_12h(hhmm: str) -> str:
+    try:
+        h, m = [int(x) for x in hhmm.split(":")[:2]]
+        period = "PM" if h >= 12 else "AM"
+        h12 = h % 12 or 12
+        return f"{h12}:{m:02d} {period}"
+    except Exception:
+        return hhmm
+
+
+@router.post("/check-goal-time", response_model=GoalTimeCheckResponse)
+async def check_goal_time(
+    request: GoalTimeCheckRequest,
+    uid: str = Depends(get_current_user_id),
+):
+    """
+    Compare a goal's chosen time against the 24-hour AQI forecast and return
+    a natural, human-friendly AI suggestion without technical jargon.
+    """
+    parsed_hours = []
+    for item in request.hourly_aqi or []:
+        t_str = str(item.get("time", ""))
+        aqi_val = item.get("aqi")
+        if aqi_val is None:
+            continue
+        try:
+            dt = datetime.fromisoformat(t_str.replace("Z", "+00:00"))
+            parsed_hours.append({
+                "hour": dt.hour,
+                "time24": f"{dt.hour:02d}:00",
+                "aqi": float(aqi_val),
+                "band": str(item.get("band", "")),
+            })
+        except Exception:
+            continue
+
+    try:
+        goal_hour = int((request.start_time or "09:00").split(":")[0])
+    except Exception:
+        goal_hour = 9
+
+    scheduled = None
+    best_window = None
+    has_better_time = False
+    suggested_time = None
+
+    if parsed_hours:
+        scheduled = min(parsed_hours, key=lambda x: abs(x["hour"] - goal_hour))
+        waking = [x for x in parsed_hours if 6 <= x["hour"] <= 21]
+        candidates = waking if waking else parsed_hours
+        best_window = min(candidates, key=lambda x: x["aqi"])
+
+        diff = scheduled["aqi"] - best_window["aqi"]
+        is_outdoor = request.place_type == "outdoor_best_hour"
+        if best_window["hour"] != scheduled["hour"] and (
+            (is_outdoor and (diff >= 10 or scheduled["aqi"] > 100))
+            or diff >= 20
+            or (scheduled["aqi"] > 100 and best_window["aqi"] < scheduled["aqi"])
+        ):
+            has_better_time = True
+            suggested_time = best_window["time24"]
+
+    chosen_12h = _fmt_12h(request.start_time)
+    suggested_12h = _fmt_12h(suggested_time) if suggested_time else None
+
+    if has_better_time and suggested_12h:
+        fallback_msg = (
+            f"Air pollution is higher at {chosen_12h} for \"{request.title}\". "
+            f"{suggested_12h} has cleaner air — would you like to move it to {suggested_12h}?"
+        )
+    else:
+        fallback_msg = (
+            f"Air pollution is low at {chosen_12h} for \"{request.title}\". "
+            f"Would you like to save it for {chosen_12h}?"
+        )
+
+    ai_powered = False
+    final_msg = fallback_msg
+
+    if get_nvidia_api_key():
+        sys_prompt = (
+            "You are a direct, helpful personal air & health advisor. "
+            "Write 1 to 2 short, clear sentences in plain everyday language. "
+            "STRICT RULES: "
+            "1) State air pollution directly (e.g., 'Air pollution is higher at ...', 'Air pollution is low at ...', 'cleaner air'). Never say 'air feels heavy' or 'heavy air'. "
+            "2) ALWAYS write clock times in numeric format exactly as provided (e.g., '5:00 PM', '8:00 PM'). Never spell out times as words like 'five o'clock' or say 'later'. "
+            "3) Never mention AQI scores, PM2.5 values, or technical labels like 'Moderate' or 'Low'. "
+            "Return JSON: {\"message\": \"...\"}."
+        )
+        if has_better_time and suggested_12h:
+            user_prompt = (
+                f"Activity: {request.title}\n"
+                f"User's chosen time: {chosen_12h}\n"
+                f"Cleaner air time: {suggested_12h}\n"
+                f"Setting: {'outdoors' if request.place_type == 'outdoor_best_hour' else 'indoors'}\n"
+                f"Tell them directly that air pollution is higher at {chosen_12h} and ask if they want to move it to {suggested_12h} for cleaner air."
+            )
+        else:
+            user_prompt = (
+                f"Activity: {request.title}\n"
+                f"User's chosen time: {chosen_12h}\n"
+                f"Setting: {'outdoors' if request.place_type == 'outdoor_best_hour' else 'indoors'}\n"
+                f"Tell them directly that air pollution is low at {chosen_12h} and ask if they'd like to save it for {chosen_12h}."
+            )
+        llm_res = await call_nvidia_json(
+            system_prompt=sys_prompt,
+            user_prompt=user_prompt,
+            response_model=_GoalTimeAdviceLLM,
+            temperature=0.4,
+            timeout_seconds=10.0,
+            max_tokens=160,
+        )
+        if llm_res and llm_res.message and llm_res.message.strip():
+            final_msg = llm_res.message.strip()
+            ai_powered = True
+
+    return GoalTimeCheckResponse(
+        message=final_msg,
+        has_better_time=has_better_time,
+        suggested_time=suggested_time,
+        ai_powered=ai_powered,
+    )

@@ -98,6 +98,7 @@ export const AdvisorView: React.FC<AdvisorViewProps> = ({
 }) => {
   const skipEntryOnMount = forceRegenerate || initialMode !== 'default';
   const [session, setSession] = useState<AdvisorSession | null>(null);
+  const [, setGoalsRefreshTick] = useState<number>(0);
   const [isEntryView, setIsEntryView] = useState<boolean>(!skipEntryOnMount);
   const [showPlanEditor, setShowPlanEditor] = useState<boolean>(initialMode === 'edit_plan');
   const [editingSingleGoal, setEditingSingleGoal] = useState<DailyGoal | null>(
@@ -981,6 +982,7 @@ export const AdvisorView: React.FC<AdvisorViewProps> = ({
             totalGoals={1}
             availableActivities={session?.selectedActivities || []}
             decision={editingSingleGoal.decision || 'added'}
+            hourlyAqi={hourlyAqi}
             isSingleEdit={true}
             onAdd={async (edits) => {
               await updateGoalOnServer(editingSingleGoal.goal_id, {
@@ -1018,6 +1020,7 @@ export const AdvisorView: React.FC<AdvisorViewProps> = ({
           />
         ) : showPlanEditor ? (
           <PlanEditorScreen
+            hourlyAqi={hourlyAqi}
             onBack={() => {
               if (initialMode === 'edit_plan') {
                 onClose();
@@ -1172,6 +1175,7 @@ export const AdvisorView: React.FC<AdvisorViewProps> = ({
             currentIndex={currentGoalIndex}
             totalGoals={generatedGoals.length}
             availableActivities={session.selectedActivities}
+            hourlyAqi={hourlyAqi}
             decision={session?.goalDecisions?.[currentGoal.goal_id]}
             onAdd={handleAddGoal}
             onSkip={handleSkipGoal}
@@ -1181,17 +1185,29 @@ export const AdvisorView: React.FC<AdvisorViewProps> = ({
         ) : initialMode === 'view_goals' ? (
           <AdvisorCompletedScreen
             addedGoals={getTodayGoals()}
+            hourlyAqi={hourlyAqi}
             onDone={onClose}
             onStartOver={handleStartOver}
             onEditGoal={(goal) => setEditingSingleGoal(goal)}
+            onApplySuggestedTime={async (goal, newStartTime) => {
+              await updateGoalOnServer(goal.goal_id, { start_time: newStartTime });
+              setGoalsRefreshTick((t) => t + 1);
+              onGoalsChanged?.();
+            }}
             onAddGoal={() => setShowPlanEditor(true)}
           />
         ) : (
           <AdvisorCompletedScreen
             addedGoals={getTodayGoals()}
+            hourlyAqi={hourlyAqi}
             onDone={onClose}
             onStartOver={handleStartOver}
             onEditGoal={(goal) => setEditingSingleGoal(goal)}
+            onApplySuggestedTime={async (goal, newStartTime) => {
+              await updateGoalOnServer(goal.goal_id, { start_time: newStartTime });
+              setGoalsRefreshTick((t) => t + 1);
+              onGoalsChanged?.();
+            }}
             onAddGoal={() => setShowPlanEditor(true)}
             onReviewGoals={() =>
               updateSession((prev) => ({
